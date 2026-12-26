@@ -1,0 +1,1 @@
+Given current profile and follow-up cues, return kind change and a delta of changed fields only. Use energyDelta between -1 and 1 or energy between 0 and 1, never both. Use vocals reduced for less vocals, yearBefore 2000 for older songs. If ambiguous return kind clarify and a short message.

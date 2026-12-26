@@ -1,0 +1,47 @@
+name: Project 07
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mood
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: test_mood
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U mood -d test_mood" --health-interval 5s --health-timeout 4s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 4s --health-retries 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      CATALOG_MODE: mock
+      LLM_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 git /src --redact
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://mood:ci-only@127.0.0.1:5432/test_mood
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+      - run: npm run eval:mock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 120
+      - run: curl --fail http://localhost:3000/api/health
+      - if: always()
+        run: docker compose down

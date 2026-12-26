@@ -1,0 +1,1 @@
+Name the daily mix from the provided tags, time period and catalog features. Return title up to 80 characters and summary of one or two sentences up to 240 characters. Avoid personal references.

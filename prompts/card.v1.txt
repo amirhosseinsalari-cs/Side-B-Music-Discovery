@@ -1,0 +1,1 @@
+Write one short public caption (one line, up to 120 characters) inspired only by the supplied catalog features. Return caption. Never reference the listener or their private mood.

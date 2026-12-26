@@ -1,0 +1,34 @@
+digraph Classes {
+rankdir=LR
+node [shape=record style=filled fillcolor="#eff4e9"]
+User [label="{User|email, passwordHash, name\ladmin, curator\l}"]
+MoodEntry [label="{MoodEntry|input, created, requestKey}"]
+MoodProfile [label="{MoodProfile|tags, genres, keywords\lenergy, tempo, vocals\lyearBefore, familiarity\l}"]
+DiscoverySession [label="{DiscoverySession|revision, turns, result}"]
+Track [label="{Track|provider, providerTrackId\ltitle, artist, coverUrl, previewRef\l}"]
+Collection [label="{Collection|name, description, tags\ltoken, moderation, provenance\l}"]
+CollectionTrack [label="{CollectionTrack|position}"]
+Feedback [label="{Feedback|vote}"]
+Report [label="{Report|reason, note, status}"]
+DailyMix [label="{DailyMix|day, result}"]
+MoodCard [label="{MoodCard|token, caption, shared}"]
+ApiUsageLog [label="{ApiUsageLog|operation, service, version, duration\lvalidation, fallback, cache, tokens\l}"]
+AI [label="{«service» AI|interpret(), refine(), rank()\lname(), card()\l}"]
+Gateway [label="{«service» Gateway|pool(), read()}"]
+edge [taillabel="1" headlabel="*" labeldistance=1.7]
+User -> {AuthSession MoodEntry Activity Favorite Feedback Collection Follow Report DailyMix MoodCard}
+Collection -> {CollectionTrack Follow Report}
+MoodCard -> CardTrack
+Track -> {CollectionTrack CardTrack Favorite Activity}
+MoodEntry -> Activity [taillabel="0..1"]
+MoodEntry -> DiscoverySession [headlabel="1"]
+MoodEntry -> MoodProfile [headlabel="1" label="original"]
+DiscoverySession -> MoodProfile [headlabel="1" label="current"]
+Feedback -> {DailyMix Track} [headlabel="0..1" taillabel="*" label="xor"]
+ModerationEvent [label="{ModerationEvent|actor, target, action, reason}"]
+edge [style=dashed headlabel="" taillabel=""]
+Report -> ModerationEvent [label="decision"]
+Discovery -> {AI Gateway DiscoverySession DailyMix}
+{Gateway AI} -> ApiUsageLog
+Gateway -> Track
+}

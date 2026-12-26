@@ -1,0 +1,12 @@
+.git
+.env*
+.data
+apps/web/public/covers
+node_modules
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+test-results
+playwright-report
+tmp
+*.log

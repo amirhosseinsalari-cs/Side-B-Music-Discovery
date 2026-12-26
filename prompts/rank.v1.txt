@@ -1,0 +1,1 @@
+Rank up to ten supplied candidates by fit to profile and anonymous preferences. Return items in order. Each has a unique supplied id, score from 0 to 1 and reason in at most two short sentences (240 characters). Describe only supplied tags and features. Never name songs or artists.

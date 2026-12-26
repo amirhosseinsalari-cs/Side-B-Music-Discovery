@@ -1,0 +1,1 @@
+Interpret the mood cues. Return genres, tags and keywords as arrays of up to eight distinct short terms each (at least one term in total), energy as a number from 0 to 1, and optionally tempo as slow, medium, fast or any.

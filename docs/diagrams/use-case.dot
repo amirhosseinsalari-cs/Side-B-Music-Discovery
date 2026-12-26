@@ -1,0 +1,32 @@
+digraph Goals {
+rankdir=LR
+node [shape=plaintext]
+Listener Curator Admin Guest
+Curator -> Listener [arrowhead=empty,label="inherits"]
+Music [label="«external»\nCatalog"]
+Model [label="«external»\nLLM"]
+subgraph cluster_app {
+label="Side B • Project 07"
+color="#87b1a4"
+node [shape=ellipse style=filled fillcolor="#eff4e9"]
+a[label="UC1  Describe a mood"]
+b[label="UC2  Get recommendations"]
+c[label="UC3  Refine results"]
+d[label="UC4  Preview and save"]
+e[label="UC5  Manage collections"]
+f[label="UC6  Review history"]
+g[label="UC7  Publish a collection"]
+h[label="UC8  Moderate reports"]
+i[label="Create a Mood Card"]
+j[label="View shared music"]
+k[label="Follow or report"]
+l[label="Get daily mix"]
+}
+edge [dir=none]
+Listener -> {a b c d e f i k l}
+Curator -> g
+Admin -> h
+Guest -> j
+{a b c e i l} -> Model
+{b c d l} -> Music
+}

@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2023","lib":["dom","dom.iterable","esnext"],"strict":true,"skipLibCheck":true,"module":"esnext","moduleResolution":"bundler","esModuleInterop":true,"jsx":"react-jsx","resolveJsonModule":true,"noEmit":true},"exclude":["node_modules","**/.next/**"]}

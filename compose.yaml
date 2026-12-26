@@ -1,0 +1,58 @@
+name: side-b-demo
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mood
+      POSTGRES_PASSWORD: local-demo-only
+      POSTGRES_DB: mood
+    volumes:
+      - mood-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U mood -d mood]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    image: side-b:local
+    build: .
+    command: [npm, run, api]
+    environment:
+      CONTAINER: "yes"
+      APP_ENV: demo
+      APP_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://mood:local-demo-only@db:5432/mood
+      REDIS_URL: redis://cache:6379
+      SEED_DEMO: "true"
+      MOCK_FAILURE: ${MOCK_FAILURE:-none}
+      CATALOG_MODE: mock
+      LLM_MODE: mock
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 4s
+      timeout: 3s
+      retries: 25
+  web:
+    image: side-b:local
+    pull_policy: never
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  mood-data: {}

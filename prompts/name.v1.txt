@@ -1,0 +1,1 @@
+Suggest a title up to 80 characters and a summary of one or two sentences up to 240 characters from the supplied mood tags and catalog features. Return title and summary. Do not include identifying information.
