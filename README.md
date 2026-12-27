@@ -4,6 +4,14 @@ Project 07, Shiraz University. Describe a mood in words, tags or emoji, get a ra
 
 **API budget is $0.** The demo requires no provider account. [Jamendo's noncommercial API and local-only Ollama](docs/provider-decision.md) are candidates for future evaluation. Both live modes remain disabled.
 
+## English and فارسی
+
+Use **فارسی** or **English** in the header. A browser that prefers Persian starts in Persian. An explicit choice takes priority and is stored in a first-party language cookie. Switching in place preserves edits and results. Persian uses a locally bundled Vazirmatn font, right-to-left navigation and Persian dates in history. Artist names, track titles and your own text stay as entered.
+
+Try **عصر بارونی توی شیراز، یه کم دلتنگم** in Discover, then **آواز کمتر و آهنگ‌های قدیمی‌تر** in the refinement box. The offline matcher recognizes selected phrases in either language. It still returns fictional results. [Persian provider review](docs/provider-decision.md#persian-music) covers the proposed secondary metadata source and access limits.
+
+Emoji stay as Unicode in the picker, editable text, history and shared content. The app prefers Apple Color Emoji when installed, then loads local [Fluentmoji](https://github.com/MARTYR-X-LTD/fluentmoji/releases/tag/v1.0.0) color font subsets as needed in browsers with COLRv1 support. No Apple font files are distributed. The operating system handles native dialogs and missing glyphs. Flags and joined sequences may look different by device. See the [font licenses](apps/web/public/emoji-licenses.txt).
+
 ## Run locally
 
 Use Node 24 LTS and npm 11, with ports 3000 and 4000 free. Windows PowerShell commands from the repository root follow. On macOS or Linux use `npm` in place of `npm.cmd`. No environment file is required.

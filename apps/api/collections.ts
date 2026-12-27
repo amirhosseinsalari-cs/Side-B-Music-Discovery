@@ -7,6 +7,8 @@ import {
   trackId,
   distinct,
   choices,
+  naming,
+  persianGenerated,
   type Track,
 } from "@mood/contracts";
 import {
@@ -164,13 +166,24 @@ export function collections(api: Router, db: Store, ai: AI) {
     res.json({ ok: true });
   });
   api.post("/collections/:id/suggest-name", async (req, res) => {
-    z.strictObject({}).parse(req.body);
+    const { locale } = z
+      .strictObject({ locale: z.enum(["en", "fa"]).default("en") })
+      .parse(req.body);
     const cid = id.parse(req.params.id),
       row = await collection(q, cid, req.session.uid);
     requireThat(row && row.moderation !== "deleted");
     requireThat(row.items.length, 422, "Add tracks first.");
     const copy = await ai.name(row.tags, row.items as Track[]);
-    const fields = { ...copy.value, source: copy.source };
+    // Keep the suggestion in the language the editor sees, so saving unedited
+    // Persian copy keeps its source label and never rewrites an owner's edits.
+    const suggestion =
+      locale === "fa"
+        ? naming.parse({
+            title: persianGenerated(copy.value.title),
+            summary: persianGenerated(copy.value.summary),
+          })
+        : copy.value;
+    const fields = { ...suggestion, source: copy.source };
     await q(
       "update collections set suggestion=$1 where id=$2 and moderation!='deleted'",
       [JSON.stringify(fields), cid],

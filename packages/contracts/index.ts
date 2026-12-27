@@ -1,4 +1,5 @@
 import { z } from "zod";
+export { persianMusic, persianGenerated } from "./persian";
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
 export const lengthOf = (s: string) => Array.from(segmenter.segment(s)).length;
 export const suspicious = (s: string) =>

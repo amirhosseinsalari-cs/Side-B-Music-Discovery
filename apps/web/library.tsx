@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import {
@@ -12,6 +13,7 @@ import { Tracks, type Library } from "./tracks";
 import { Tags, Share, Notice } from "./discover";
 
 function Edit({ lib, c }: { lib: Library; c?: Collection }) {
+  const { tr, num, locale } = useLocale();
   const [name, setName] = useState(c?.name || ""),
     [description, setDesc] = useState(c?.description || ""),
     [tags, setTags] = useState(c?.tags || []),
@@ -38,32 +40,38 @@ function Edit({ lib, c }: { lib: Library; c?: Collection }) {
   }
   return (
     <section className="panel stack">
-      <h2>{c ? c.name : "New collection"}</h2>
+      <h2>{c ? c.name : tr("New collection")}</h2>
       {c && (
         <small>
           {c.moderation !== "active"
-            ? c.moderation + " by an Admin"
+            ? tr(c.moderation + " by an Admin")
             : c.token
-              ? "Public"
-              : "Private"}{" "}
-          · {c.followers} followers · {c.items.length} tracks{" "}
-          {c.provenance.title || c.provenance.summary}
+              ? tr("Public")
+              : tr("Private")}{" "}
+          · {num(c.followers)} {tr("followers")} · {num(c.items.length)}{" "}
+          {tr("tracks")} {tr(c.provenance.title || c.provenance.summary)}
         </small>
       )}
       {c?.moderation !== "deleted" && (
         <>
           <input
-            placeholder="Collection name"
+            dir="auto"
+            placeholder={tr("Collection name")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           <input
-            placeholder="Optional description"
+            dir="auto"
+            placeholder={tr("Optional description")}
             value={description}
             onChange={(e) => setDesc(e.target.value)}
           />
           <Tags tags={tags} change={setTags} />
-          {label && <p>{label} suggestion · Edit or save below.</p>}
+          {label && (
+            <p>
+              {tr(label)} {tr("suggestion · Edit or save below.")}
+            </p>
+          )}
           {label === "Template" && <Notice />}
           <div className="row">
             <button
@@ -73,27 +81,29 @@ function Edit({ lib, c }: { lib: Library; c?: Collection }) {
                 mutate("", c ? "PATCH" : "POST", { name, tags, description })
               }
             >
-              {c ? "Save changes" : "Create collection"}
+              {c ? tr("Save changes") : tr("Create collection")}
             </button>
             {c && !!c.items.length && (
               <button
                 onClick={() =>
                   run(async () => {
-                    const data = await api(base + "/suggest-name", "POST");
+                    const data = await api(base + "/suggest-name", "POST", {
+                      locale,
+                    });
                     setName(data.title);
                     setDesc(data.summary);
                     setLabel(data.source);
                   })
                 }
               >
-                Suggest name
+                {tr("Suggest name")}
               </button>
             )}
             {c?.token ? (
               <>
                 <Share path={"/c/" + c.token} lib={lib} />
                 <button onClick={() => mutate("/publication", "DELETE")}>
-                  Unpublish
+                  {tr("Unpublish")}
                 </button>
               </>
             ) : (
@@ -105,20 +115,24 @@ function Edit({ lib, c }: { lib: Library; c?: Collection }) {
                   onClick={() => {
                     if (
                       confirm(
-                        "Make the saved name, description, tags, curator name and tracks public?",
+                        tr(
+                          "Make the saved name, description, tags, curator name and tracks public?",
+                        ),
                       )
                     )
                       mutate("/publication", "POST", { confirm: true });
                   }}
                 >
-                  Publish
+                  {tr("Publish")}
                 </button>
               ) : (
-                <a href="/profile">Enable Curator mode to publish</a>
+                <a href="/profile">{tr("Enable Curator mode to publish")}</a>
               ))
             )}
           </div>
-          {c && !c.items.length && <a href="/discover">Find music to add</a>}
+          {c && !c.items.length && (
+            <a href="/discover">{tr("Find music to add")}</a>
+          )}
           {c && (
             <Tracks
               items={c.items}
@@ -126,21 +140,21 @@ function Edit({ lib, c }: { lib: Library; c?: Collection }) {
               extra={(t, i) => (
                 <div className="row">
                   <button
-                    aria-label="Move up"
+                    aria-label={tr("Move up")}
                     disabled={!i}
                     onClick={() => move(i, -1)}
                   >
                     <ArrowUp />
                   </button>
                   <button
-                    aria-label="Move down"
+                    aria-label={tr("Move down")}
                     disabled={i === c.items.length - 1}
                     onClick={() => move(i, 1)}
                   >
                     <ArrowDown />
                   </button>
                   <button
-                    aria-label="Remove track"
+                    aria-label={tr("Remove track")}
                     onClick={() => mutate("/tracks/" + t.id, "DELETE")}
                   >
                     <Trash2 />
@@ -155,27 +169,30 @@ function Edit({ lib, c }: { lib: Library; c?: Collection }) {
         <button
           className="danger"
           onClick={() => {
-            if (confirm("Delete the collection and revoke its link?"))
+            if (confirm(tr("Delete the collection and revoke its link?")))
               mutate("", "DELETE", { confirm: true });
           }}
         >
-          Delete collection
+          {tr("Delete collection")}
         </button>
       )}
     </section>
   );
 }
 export function Collections({ lib }: { lib: Library }) {
+  const { tr } = useLocale();
   const [filter, set] = useState("");
   return (
     <>
       <Edit lib={lib} />
       <label>
-        Filter by mood{" "}
+        {tr("Filter by mood")}{" "}
         <select value={filter} onChange={(e) => set(e.target.value)}>
-          <option value="">All moods</option>
+          <option value="">{tr("All moods")}</option>
           {choices.map((k) => (
-            <option key={k}>{k}</option>
+            <option key={k} value={k}>
+              {tr(k)}
+            </option>
           ))}
         </select>
       </label>
@@ -188,6 +205,7 @@ export function Collections({ lib }: { lib: Library }) {
   );
 }
 export function History({ lib }: { lib: Library }) {
+  const { tr, fa, num, date } = useLocale();
   const [insights, chart] = useState<
     { week: string; tag: string; total: number }[]
   >([]);
@@ -210,9 +228,13 @@ export function History({ lib }: { lib: Library }) {
   const remove = (id = "") => {
     if (
       confirm(
-        "Permanently delete " +
-          (id ? "this mood" : "all history") +
-          " and related activity?",
+        fa
+          ? id
+            ? "این حس و فعالیت‌های مرتبط برای همیشه حذف شوند؟"
+            : "کل تاریخچه و فعالیت‌های مرتبط برای همیشه حذف شوند؟"
+          : "Permanently delete " +
+              (id ? "this mood" : "all history") +
+              " and related activity?",
       )
     )
       lib.run(async () => {
@@ -226,17 +248,19 @@ export function History({ lib }: { lib: Library }) {
     <>
       <div className="row">
         <select
-          aria-label="Mood filter"
+          aria-label={tr("Mood filter")}
           value={tag}
           onChange={(e) => setTag(e.target.value)}
         >
-          <option value="">All tags</option>
+          <option value="">{tr("All tags")}</option>
           {choices.map((k) => (
-            <option key={k}>{k}</option>
+            <option key={k} value={k}>
+              {tr(k)}
+            </option>
           ))}
         </select>
         <label>
-          From{" "}
+          {tr("From")}{" "}
           <input
             type="date"
             value={from}
@@ -244,50 +268,50 @@ export function History({ lib }: { lib: Library }) {
           />
         </label>
         <label>
-          To{" "}
+          {tr("To")}{" "}
           <input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
           />
         </label>
-        <button onClick={() => load(0)}>Filter</button>
+        <button onClick={() => load(0)}>{tr("Filter")}</button>
         <button className="danger push" onClick={() => remove()}>
-          Delete all history
+          {tr("Delete all history")}
         </button>
       </div>
       {insights.length > 0 && (
         <details>
-          <summary>Weekly mood tags</summary>
+          <summary>{tr("Weekly mood tags")}</summary>
           {insights.map((r) => (
             <div className="row" key={r.week + r.tag}>
               <span>
-                {r.week} · {r.tag}
+                <bdi>{r.week}</bdi> · {tr(r.tag)}
               </span>
               <meter
-                value={r.total}
+                value={num(r.total)}
                 max={Math.max(...insights.map((x) => x.total))}
               />
-              {r.total}
+              {num(r.total)}
             </div>
           ))}
         </details>
       )}
       {!list.length && (
         <p>
-          No moods here. <a href="/discover">Describe a mood</a> or change your
-          filters.
+          {tr("No moods here.")} <a href="/discover">{tr("Describe a mood")}</a>{" "}
+          {tr("or change your filters.")}
         </p>
       )}
       {list.map((e) => (
         <section key={e.id} className="panel stack">
-          <small>{new Date(e.created).toLocaleString()}</small>
+          <small>{date(e.created)}</small>
           <h2>
-            {e.input.text} {e.input.emoji.join(" ")} ·{" "}
-            {e.result.profile.tags.join(", ")}
+            <bdi>{e.input.text}</bdi> {e.input.emoji.join(" ")} ·{" "}
+            {e.result.profile.tags.map(tr).join(fa ? "، " : ", ")}
           </h2>
           <small>
-            {e.result.source} · {e.result.revision} refinements
+            {tr(e.result.source)} · {num(e.result.revision)} {tr("refinements")}
           </small>
           {e.result.fallback && <Notice />}
           {e.events.length > 0 && (
@@ -295,7 +319,7 @@ export function History({ lib }: { lib: Library }) {
               {e.events
                 .map(
                   (x) =>
-                    x.kind +
+                    tr(x.kind) +
                     " · " +
                     (e.result.items.find((t) => t.id === x.track)?.title ||
                       x.track),
@@ -304,22 +328,23 @@ export function History({ lib }: { lib: Library }) {
             </p>
           )}
           <Tracks items={e.result.items} lib={lib} result={e.result} />
-          <a href={"/discover?replay=" + e.id}>Use this mood again</a>
-          <button onClick={() => remove(e.id)}>Delete entry</button>
+          <a href={"/discover?replay=" + e.id}>{tr("Use this mood again")}</a>
+          <button onClick={() => remove(e.id)}>{tr("Delete entry")}</button>
         </section>
       ))}
       <div className="row">
         <button disabled={!page} onClick={() => load(page - 1)}>
-          Previous
+          {tr("Previous")}
         </button>
         <button disabled={list.length < 10} onClick={() => load(page + 1)}>
-          Next
+          {tr("Next")}
         </button>
       </div>
     </>
   );
 }
 export function Profile({ lib }: { lib: Library }) {
+  const { tr, num, generated } = useLocale();
   const [name, rename] = useState(lib.me?.name || ""),
     [password, change] = useState(""),
     [currentPassword, check] = useState("");
@@ -329,8 +354,8 @@ export function Profile({ lib }: { lib: Library }) {
   return (
     <div className="stack">
       <p>
-        {lib.me?.name} · {lib.me?.counts.up} upvotes · {lib.me?.counts.down}{" "}
-        downvotes
+        <bdi>{lib.me?.name}</bdi> · {num(lib.me?.counts.up ?? 0)}{" "}
+        {tr("upvotes")} · {num(lib.me?.counts.down ?? 0)} {tr("downvotes")}
       </p>
       <label>
         <input
@@ -340,7 +365,9 @@ export function Profile({ lib }: { lib: Library }) {
             const curator = e.target.checked;
             if (
               !curator &&
-              !confirm("Unpublish all your collections and revoke their links?")
+              !confirm(
+                tr("Unpublish all your collections and revoke their links?"),
+              )
             )
               return;
             lib.run(async () => {
@@ -349,10 +376,10 @@ export function Profile({ lib }: { lib: Library }) {
             });
           }}
         />{" "}
-        Curator mode
+        {tr("Curator mode")}
       </label>
       <details>
-        <summary>Edit public name or password</summary>
+        <summary>{tr("Edit public name or password")}</summary>
         <form
           className="panel stack"
           onSubmit={(e) => {
@@ -371,8 +398,9 @@ export function Profile({ lib }: { lib: Library }) {
           }}
         >
           <label>
-            Public display name{" "}
+            {tr("Public display name")}{" "}
             <input
+              dir="auto"
               value={name}
               onChange={(e) => rename(e.target.value)}
               required
@@ -380,7 +408,7 @@ export function Profile({ lib }: { lib: Library }) {
             />
           </label>
           <label>
-            Current password{" "}
+            {tr("Current password")}{" "}
             <input
               type="password"
               required
@@ -390,7 +418,7 @@ export function Profile({ lib }: { lib: Library }) {
             />
           </label>
           <label>
-            New password (optional){" "}
+            {tr("New password (optional)")}{" "}
             <input
               type="password"
               minLength={8}
@@ -399,29 +427,31 @@ export function Profile({ lib }: { lib: Library }) {
               onChange={(e) => change(e.target.value)}
             />
           </label>
-          <button>Update profile</button>
+          <button>{tr("Update profile")}</button>
         </form>
       </details>
-      <h2>Your Mood Cards</h2>
+      <h2>{tr("Your Mood Cards")}</h2>
       {!cards.length && (
-        <a href="/discover">Select tracks from discovery to create a card.</a>
+        <a href="/discover">
+          {tr("Select tracks from discovery to create a card.")}
+        </a>
       )}
       {cards.map((c) => (
         <div key={c.id} className="panel stack">
           <p>
-            {c.provenance} · {c.caption}
+            {tr(c.provenance)} · {generated(c.caption)}
           </p>
           <Share path={"/m/" + c.token} lib={lib} />
           <button
             onClick={() => {
-              if (confirm("Delete this public card?"))
+              if (confirm(tr("Delete this public card?")))
                 lib.run(async () => {
                   await api("/cards/" + c.id, "DELETE", { confirm: true });
                   load();
                 });
             }}
           >
-            Delete card
+            {tr("Delete card")}
           </button>
         </div>
       ))}
@@ -430,7 +460,9 @@ export function Profile({ lib }: { lib: Library }) {
         onClick={() => {
           if (
             confirm(
-              "Permanently delete your account, private data and all shared links?",
+              tr(
+                "Permanently delete your account, private data and all shared links?",
+              ),
             )
           )
             lib.run(async () => {
@@ -439,7 +471,7 @@ export function Profile({ lib }: { lib: Library }) {
             });
         }}
       >
-        Delete account
+        {tr("Delete account")}
       </button>
     </div>
   );
@@ -453,21 +485,23 @@ export function PublicCollection({
   c: Collection & { unavailable?: boolean };
   following: boolean;
 }) {
+  const { tr, num } = useLocale();
   const [reason, set] = useState<string>(reasons[0]),
     [note, setNote] = useState("");
   return (
     <section className="panel stack">
       {c.unavailable ? (
-        <h2>Collection unavailable</h2>
+        <h2>{tr("Collection unavailable")}</h2>
       ) : (
         <>
           <div className="eyebrow">
-            Public collection · {c.curator} · {c.items.length} tracks
+            {tr("Public collection ·")} <bdi>{c.curator}</bdi> ·{" "}
+            {num(c.items.length)} {tr("tracks")}
           </div>
           <h2>{c.name}</h2>
-          <small>{c.provenance.title}</small>
+          <small>{tr(c.provenance.title)}</small>
           <p>
-            {c.description} {c.provenance.summary}
+            {c.description} {tr(c.provenance.summary)}
           </p>
           <Tracks lib={lib} items={c.items} guest />
         </>
@@ -484,19 +518,22 @@ export function PublicCollection({
               })
             }
           >
-            {following ? "Unfollow" : "Follow"}
+            {following ? tr("Unfollow") : tr("Follow")}
           </button>
           {!c.unavailable && (
             <details>
-              <summary>Report collection</summary>
+              <summary>{tr("Report collection")}</summary>
               <div className="row">
                 <select value={reason} onChange={(e) => set(e.target.value)}>
                   {reasons.map((k) => (
-                    <option key={k}>{k}</option>
+                    <option key={k} value={k}>
+                      {tr(k)}
+                    </option>
                   ))}
                 </select>
                 <input
-                  placeholder="Optional note"
+                  dir="auto"
+                  placeholder={tr("Optional note")}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                 />
@@ -511,19 +548,20 @@ export function PublicCollection({
                     })
                   }
                 >
-                  Submit report
+                  {tr("Submit report")}
                 </button>
               </div>
             </details>
           )}
         </div>
       ) : (
-        <a href="/">Sign in to follow or report</a>
+        <a href="/">{tr("Sign in to follow or report")}</a>
       )}
     </section>
   );
 }
 export function Admin({ lib }: { lib: Library }) {
+  const { tr, fa, date, num } = useLocale();
   const [reports, set] = useState<any[]>([]),
     [status, filter] = useState("open"),
     [stats, usage] = useState<any>();
@@ -535,7 +573,7 @@ export function Admin({ lib }: { lib: Library }) {
   useEffect(() => load(status), []);
   return (
     <div className="stack">
-      <h2>Reports</h2>
+      <h2>{tr("Reports")}</h2>
       <select
         value={status}
         onChange={(e) => {
@@ -543,19 +581,21 @@ export function Admin({ lib }: { lib: Library }) {
           load(e.target.value);
         }}
       >
-        <option value="">All statuses</option>
-        <option>open</option>
-        <option>resolved</option>
-        <option>dismissed</option>
+        <option value="">{tr("All statuses")}</option>
+        <option value="open">{tr("open")}</option>
+        <option value="resolved">{tr("resolved")}</option>
+        <option value="dismissed">{tr("dismissed")}</option>
       </select>
-      {!reports.length && <p>No reports in this queue. Try another status.</p>}
+      {!reports.length && (
+        <p>{tr("No reports in this queue. Try another status.")}</p>
+      )}
       {reports.map((r) => (
         <section className="panel stack" key={r.id}>
           <small>
-            {r.status} · {new Date(r.created).toLocaleString()}
+            {tr(r.status)} · {date(r.created)}
           </small>
           <h3>
-            {r.reason} · {r.note}
+            {tr(r.reason)} · {r.note}
           </h3>
           {r.content ? (
             <>
@@ -564,7 +604,7 @@ export function Admin({ lib }: { lib: Library }) {
               <Tracks items={r.content.items} lib={lib} guest />
             </>
           ) : (
-            <p>Public content unavailable</p>
+            <p>{tr("Public content unavailable")}</p>
           )}
           {r.status === "open" && (
             <div className="row">
@@ -573,7 +613,13 @@ export function Admin({ lib }: { lib: Library }) {
                   key={action}
                   disabled={!r.content && action !== "dismiss"}
                   onClick={() => {
-                    if (confirm("Confirm " + action + "?"))
+                    if (
+                      confirm(
+                        fa
+                          ? tr(action) + " را تأیید می‌کنی؟"
+                          : "Confirm " + action + "?",
+                      )
+                    )
                       lib.run(async () => {
                         await api(
                           "/admin/reports/" + r.id + "/decision",
@@ -584,23 +630,27 @@ export function Admin({ lib }: { lib: Library }) {
                       });
                   }}
                 >
-                  {action}
+                  {tr(action)}
                 </button>
               ))}
             </div>
           )}
         </section>
       ))}
-      <h2>API usage · 30 days</h2>
-      <p>Active days in UTC. Latency in ms. Missing values are unavailable.</p>
+      <h2>{tr("API usage · 30 days")}</h2>
+      <p>
+        {tr(
+          "Active days in UTC. Latency in ms. Missing values are unavailable.",
+        )}
+      </p>
       {stats && (
         <div className="table">
           <table>
             <thead>
               <tr>
-                <th>Day</th>
+                <th>{tr("Day")}</th>
                 {Object.keys(stats.totals).map((k) => (
-                  <th key={k}>{k}</th>
+                  <th key={k}>{tr(k)}</th>
                 ))}
               </tr>
             </thead>
@@ -612,8 +662,10 @@ export function Admin({ lib }: { lib: Library }) {
                       {v == null
                         ? "—"
                         : k === "hitRatio"
-                          ? Math.round(Number(v) * 100) + "%"
-                          : String(v)}
+                          ? num(Math.round(Number(v) * 100)) + (fa ? "٪" : "%")
+                          : typeof v === "number"
+                            ? num(v)
+                            : tr(String(v))}
                     </td>
                   ))}
                 </tr>

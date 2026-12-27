@@ -38,34 +38,45 @@ const instructions = new Map(
   ]),
 );
 const dictionary: Record<string, RegExp> = {
-  calm: /calm|rain|quiet|gentle|relax|peace|tranquil|lluvia|آرام|باران|静か|🌧|😌|🌿|☔/iu,
-  nostalgic: /nostal|memory|memories|throwback|دلتنگ|خاطره|📻|🍂/iu,
+  calm: /calm|rain|quiet|gentle|relax|peace|tranquil|lluvia|آرام|آروم|باران|بارون|ملایم|静か|🌧|😌|🌿|☔/iu,
+  nostalgic:
+    /nostal|memory|memories|throwback|دلتنگ|دل تنگ|خاطره|خاطرات|نوستالژی|غربت|📻|🍂/iu,
   energetic:
-    /energy|energetic|workout|dance|party|run|upbeat|excited|سریع|🔥|⚡|🏃/iu,
-  sad: /sad|blue|cry|lonely|heartbreak|triste|غم|😢|😭|💔/iu,
-  focused: /focus|study|coding|work\b|concentr|تمرکز|📚|💻/iu,
-  happy: /happy|joy|sunny|bright|cheer|feliz|شاد|😊|☀|🎉/iu,
-  dreamy: /dream|sleep|night|stars|خواب|🌙|✨/iu,
-  romantic: /love|romantic|date night|عشق|❤️|💕/iu,
+    /energy|energetic|workout|dance|party|run|upbeat|excited|سریع|پر ?انرژی|هیجان|ورزش|رقص|🔥|⚡|🏃/iu,
+  sad: /sad|blue|cry|lonely|heartbreak|triste|غم|ناراحت|تنها|دلگیر|دل گرفته|😢|😭|💔/iu,
+  focused: /focus|study|coding|work\b|concentr|تمرکز|متمرکز|مطالعه|درس|📚|💻/iu,
+  happy: /happy|joy|sunny|bright|cheer|feliz|شاد|خوشحال|امیدوار|😊|☀|🎉/iu,
+  dreamy: /dream|sleep|night|stars|خواب|ر[وؤ]یا|شبانه|🌙|✨/iu,
+  romantic: /love|romantic|date night|عشق|عاشق|رمانتیک|❤️|💕/iu,
 };
 const cues: Record<string, RegExp> = {
-  "more upbeat": /upbeat|more energy|brighter|livelier/i,
-  "less vocals": /less vocals?|fewer vocals?/i,
-  "older songs": /older|before 2000|retro/i,
-  slower: /slow|calmer|softer/i,
-  faster: /faster|quicker/i,
-  instrumental: /instrumental/i,
-  new: /\bnew\b/i,
-  familiar: /familiar/i,
+  "more upbeat":
+    /upbeat|more energy|brighter|livelier|پر ?انرژی|انرژی بیشتر|شاد ?تر/i,
+  "less vocals":
+    /less vocals?|fewer vocals?|(?:آواز|کلام|وکال|خواننده) کم ?تر|کم ?کلام/i,
+  "older songs": /older|before 2000|retro|قدیمی|قبل از (?:۲۰۰۰|2000)/i,
+  slower: /slow|calmer|softer|آهسته|آر[او]م ?تر|کند ?تر|ملایم ?تر/i,
+  faster: /faster|quicker|سریع ?تر|تند ?تر/i,
+  instrumental: /instrumental|بی ?کلام|بدون (?:کلام|آواز|خواننده)/i,
+  new: /\bnew\b|جدید|تازه|ناآشنا/i,
+  familiar: /familiar|(?:^|[^\p{L}])آشنا/iu,
 };
+// Match common Persian keyboard variants without rewriting private history.
+const normalizeCues = (s: string) =>
+  s
+    .normalize("NFKC")
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[\u064b-\u0652\u0640]/g, "")
+    .replace(/[\s\u200c]+/g, " ");
 const matches = (map: Record<string, RegExp>, s: string) =>
   Object.keys(map).filter((k) => map[k].test(s));
 export function minimize(m: Mood) {
-  const text = [m.text, ...m.emoji].join(" ");
+  const text = normalizeCues([m.text, ...m.emoji].join(" "));
   return {
     tags: [...new Set([...m.tags, ...matches(dictionary, text)])].slice(0, 8),
     keywords: [
-      /rain|🌧|☔/iu.test(text) ? "rainy day" : "",
+      /rain|باران|بارون|🌧|☔/iu.test(text) ? "rainy day" : "",
       /sunday/i.test(text) ? "sunday" : "",
     ].filter(Boolean),
   };
@@ -284,7 +295,7 @@ export class AI {
     return { ...result, source: result.fallback ? "Rules" : result.source };
   }
   refine(current: Profile, text: string, end = deadline()) {
-    const keys = matches(cues, text);
+    const keys = matches(cues, normalizeCues(text));
     return this.request(
       "refine",
       { current, cues: keys },

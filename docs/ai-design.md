@@ -4,6 +4,8 @@ Version 1 contracts live in [the shared package](../packages/contracts/index.ts)
 
 ## 1. Mood interpretation
 
+The English and Persian interface shares canonical mood keys. The offline matcher normalizes keyboard forms of ی and ک, vowel marks and half-spaces on a temporary copy. A small set of Persian words and phrases maps to the existing cues for mood and refinement. Private history keeps the original text. The simulation cannot reliably interpret negation, slang or arbitrary sentences. The interface translates known mock explanations and captions locally. Collection suggestions use the editor's chosen language before the server records the suggestion, preserving its source label. No translation service receives user content.
+
 1. A listener can describe a feeling without knowing genres. An eventual model could interpret nuance. The mock recognizes a limited dictionary and maps cues to a repeatable profile.
 2. mood.v1 takes allowlisted tags and keywords derived from the validated input. “Rainy Sunday, a bit nostalgic” yields `{"tags":["calm","nostalgic"],"keywords":["rainy day","sunday"],"energy":0.3,"genres":["acoustic","indie"],"tempo":"slow","vocals":"any","yearBefore":null,"familiarity":"balanced"}`.
 3. Only a signed-in owner may submit. Text is bounded to 300 graphemes. Empty or hostile input is rejected. Names, email, arbitrary free text and IDs stay out of prompts. Four fields are mandatory. Lists have at most eight unique terms, each 1–40 characters. Energy is bounded to 0–1. Normalization fills optional controls.

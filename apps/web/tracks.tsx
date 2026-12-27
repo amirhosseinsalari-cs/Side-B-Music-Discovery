@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   type Track,
@@ -58,6 +59,7 @@ export function Votes({
   source?: object;
   mix?: boolean;
 }) {
+  const { tr } = useLocale();
   return (
     <>
       {[1, -1].map((v) => {
@@ -67,7 +69,7 @@ export function Votes({
             className="icon"
             key={v}
             aria-pressed={selected}
-            aria-label={v > 0 ? "Thumbs up" : "Thumbs down"}
+            aria-label={v > 0 ? tr("Thumbs up") : tr("Thumbs down")}
             onClick={() =>
               lib.run(async () => {
                 await api(
@@ -87,16 +89,18 @@ export function Votes({
   );
 }
 function Artwork({ track }: { track: Track }) {
+  const { fa } = useLocale();
   const [failed, setFailed] = useState(false);
   const match = /^https:\/\/covers\.invalid\/(\d{2}\.svg)$/.exec(
     track.coverUrl,
   );
-  if (!match || failed) return <Cover id={track.id} title={track.title} />;
+  if (!match || failed)
+    return <Cover id={track.id} title={track.title} fa={fa} />;
   return (
     <img
       className="cover"
       src={"/covers/" + match[1]}
-      alt={track.title + " cover"}
+      alt={fa ? "جلد " + track.title : track.title + " cover"}
       onError={() => setFailed(true)}
     />
   );
@@ -114,6 +118,7 @@ export function Tracks({
   extra?: (t: Track, i: number) => ReactNode;
   guest?: boolean;
 }) {
+  const { tr, fa, num, generated } = useLocale();
   const [adding, setAdding] = useState(""),
     [name, setName] = useState("");
   const {
@@ -156,12 +161,14 @@ export function Tracks({
                 className="play"
                 aria-label={
                   t.previewRef
-                    ? (playing ? "Pause " : "Preview ") + t.title
-                    : "No preview available"
+                    ? (playing ? tr("Pause ") : tr("Preview ")) + t.title
+                    : tr("No preview available")
                 }
                 disabled={!t.previewRef}
                 title={
-                  t.previewRef ? "Silent demo clock" : "No preview available"
+                  t.previewRef
+                    ? tr("Silent demo clock")
+                    : tr("No preview available")
                 }
                 onClick={() => {
                   if (play(t) && me && !guest)
@@ -182,7 +189,9 @@ export function Tracks({
               {me && !guest && (
                 <button
                   className="heart"
-                  aria-label={(saved ? "Remove favorite " : "Save ") + t.title}
+                  aria-label={
+                    (saved ? tr("Remove favorite ") : tr("Save ")) + t.title
+                  }
                   aria-pressed={saved}
                   onClick={() =>
                     run(async () => {
@@ -217,17 +226,25 @@ export function Tracks({
               <>
                 <progress max="30" value={state.elapsed} />
                 <small>
-                  {state.error ||
-                    "Silent preview · " + state.elapsed + " / 30s"}
+                  {tr(state.error) ||
+                    (fa
+                      ? "پیش‌نمایش بی‌صدا · " +
+                        num(state.elapsed) +
+                        " از ۳۰ ثانیه"
+                      : "Silent preview · " + state.elapsed + " / 30s")}
                 </small>
               </>
             )}
-            <h3>{t.title}</h3>
-            <div className="artist">{t.artist}</div>
-            {!t.previewRef && <small>No preview available</small>}
+            <h3>
+              <bdi>{t.title}</bdi>
+            </h3>
+            <div className="artist">
+              <bdi>{t.artist}</bdi>
+            </div>
+            {!t.previewRef && <small>{tr("No preview available")}</small>}
             {pick.reason && (
               <p className="reason">
-                <b>{pick.source}</b> {pick.reason}
+                <b>{tr(pick.source)}</b> {generated(pick.reason)}
               </p>
             )}
             {me && !guest && (
@@ -235,7 +252,11 @@ export function Tracks({
                 <Votes id={t.id} lib={lib} source={source} />
                 <button
                   className="icon push"
-                  aria-label={"Add " + t.title + " to collection"}
+                  aria-label={
+                    fa
+                      ? "افزودن " + t.title + " به مجموعه"
+                      : "Add " + t.title + " to collection"
+                  }
                   onClick={() => setAdding(adding === t.id ? "" : t.id)}
                 >
                   <Plus />
@@ -248,11 +269,12 @@ export function Tracks({
                   .filter((c) => c.moderation !== "deleted")
                   .map((c) => (
                     <button key={c.id} onClick={() => run(() => add(t, c.id))}>
-                      {c.name}
+                      <bdi>{c.name}</bdi>
                     </button>
                   ))}
                 <input
-                  placeholder="New collection"
+                  dir="auto"
+                  placeholder={tr("New collection")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
@@ -260,7 +282,7 @@ export function Tracks({
                   disabled={!name.trim()}
                   onClick={() => run(() => add(t))}
                 >
-                  <Check /> Create & add
+                  <Check /> {tr("Create & add")}
                 </button>
               </div>
             )}

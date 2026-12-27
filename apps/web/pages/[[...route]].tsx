@@ -1,6 +1,7 @@
 import type { GetServerSideProps } from "next";
 import { Studio } from "../studio";
-type Props = { page: string; token: string; status: number };
+import { initialLocale, type Locale } from "../i18n";
+type Props = { page: string; token: string; status: number; locale: Locale };
 export default function Page(props: Props) {
   return <Studio {...props} />;
 }
@@ -50,5 +51,9 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
     }
   }
   res.statusCode = status;
-  return { props: { page, token, status } };
+  const locale = initialLocale(
+    req.cookies["sideb-lang"],
+    req.headers["accept-language"],
+  );
+  return { props: { page, token, status, locale } };
 };

@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import {
   choices,
@@ -18,6 +19,7 @@ export function Tags({
   tags: string[];
   change: (a: string[]) => void;
 }) {
+  const { tr } = useLocale();
   return (
     <div className="row tags">
       {choices.map((t) => (
@@ -31,17 +33,18 @@ export function Tags({
             )
           }
         >
-          {t}
+          {tr(t)}
         </button>
       ))}
     </div>
   );
 }
 export function Share({ path, lib }: { path: string; lib: Library }) {
+  const { tr } = useLocale();
   return (
     <div className="row">
       <a href={path} target="_blank" rel="noreferrer">
-        Open public link ↗
+        {tr("Open public link ↗")}
       </a>
       <button
         onClick={() =>
@@ -51,19 +54,21 @@ export function Share({ path, lib }: { path: string; lib: Library }) {
           })
         }
       >
-        <Copy /> Copy link
+        <Copy /> {tr("Copy link")}
       </button>
     </div>
   );
 }
 export function Notice() {
+  const { tr } = useLocale();
   return (
     <p className="notice" role="status">
-      Simplified matching is active
+      {tr("Simplified matching is active")}
     </p>
   );
 }
 export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
+  const { tr, fa, num, generated, changes } = useLocale();
   const [text, setText] = useState(""),
     [tags, setTags] = useState<string[]>([]),
     [emoji, setEmoji] = useState<string[]>([]);
@@ -143,20 +148,22 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
         (t: { title: string; artist: string }) => t.title + " — " + t.artist,
       );
       const details = [
-        draft.source + " · " + draft.caption,
+        tr(draft.source) + " · " + generated(draft.caption),
         ...names,
         draft.shared.text,
         draft.shared.emoji?.join(" "),
       ].filter(Boolean);
       if (
         !window.confirm(
-          ["Publish to anyone with the link?", ...details].join("\n"),
+          [tr("Publish to anyone with the link?"), ...details].join("\n"),
         )
       )
         return;
       if (
         (shareText || shareEmoji) &&
-        !window.confirm("Also make the selected private mood fields public?")
+        !window.confirm(
+          tr("Also make the selected private mood fields public?"),
+        )
       )
         return;
       const card = await api<Card>("/cards", "POST", {
@@ -170,8 +177,8 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
   }
   return (
     <>
-      <div className="eyebrow">Mood search</div>
-      <h1>How are you feeling?</h1>
+      <div className="eyebrow">{tr("Mood search")}</div>
+      <h1>{tr("How are you feeling?")}</h1>
       <form
         className="panel stack"
         onSubmit={(e) => {
@@ -180,16 +187,21 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
         }}
       >
         <textarea
-          placeholder="Rainy Sunday, a bit nostalgic…"
-          aria-label="Describe your mood"
+          dir="auto"
+          placeholder={tr("Rainy Sunday, a bit nostalgic…")}
+          aria-label={tr("Describe your mood")}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <div className="row">
           <Tags tags={tags} change={setTags} />
-          <small className="push">{count} / 300</small>
+          <small className="push">
+            <bdi dir="ltr">
+              {num(count)} / {num(300)}
+            </bdi>
+          </small>
         </div>
-        <div className="row">
+        <div className="row mood-actions">
           {["🌧️", "🌙", "⚡", "🍂", "😌", "💔", "📚", "☀️"].map((k) => (
             <button
               className="emoji"
@@ -213,7 +225,7 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
               busy || count > 300 || (!count && !tags.length && !emoji.length)
             }
           >
-            Find music <ArrowRight />
+            {tr("Find music")} <ArrowRight />
           </button>
         </div>
       </form>
@@ -222,30 +234,36 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
           {result.fallback && <Notice />}
           <div className="section">
             <div>
-              <div className="eyebrow">{result.source} · Mood profile</div>
-              <h2>{p.tags.join(" + ")}</h2>
+              <div className="eyebrow">
+                {tr(result.source)} {tr("· Mood profile")}
+              </div>
+              <h2>{p.tags.map(tr).join(" + ")}</h2>
               <p>
-                {p.genres.join(" · ")} · Energy {Math.round(p.energy * 100)}% ·{" "}
-                {p.tempo} tempo · Vocals {p.vocals}{" "}
-                {p.yearBefore && " · Before " + p.yearBefore}
+                {p.genres.map(tr).join(" · ")} · {tr("Energy")}{" "}
+                {num(Math.round(p.energy * 100))}
+                {fa ? "٪" : "%"} ·{" "}
+                {fa
+                  ? "تمپوی " + tr(p.tempo) + " · آواز " + tr(p.vocals)
+                  : p.tempo + " tempo · Vocals " + p.vocals}
+                {p.yearBefore && " · " + tr("Before") + " " + num(p.yearBefore)}
               </p>
             </div>
             <button onClick={() => update(undefined, true)}>
-              <RotateCcw /> Reset
+              <RotateCcw /> {tr("Reset")}
             </button>
           </div>
           <div className="row controls">
             <button onClick={() => update({ energyDelta: 0.2 })}>
-              More upbeat
+              {tr("More upbeat")}
             </button>
             <button onClick={() => update({ vocals: "reduced" })}>
-              Less vocals
+              {tr("Less vocals")}
             </button>
             <button onClick={() => update({ yearBefore: 2000 })}>
-              Older songs
+              {tr("Older songs")}
             </button>
             <label>
-              Energy{" "}
+              {tr("Energy")}{" "}
               <input
                 type="range"
                 min="0"
@@ -261,7 +279,7 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
               />
             </label>
             <label>
-              Tempo{" "}
+              {tr("Tempo")}{" "}
               <select
                 value={p.tempo}
                 onChange={(e) =>
@@ -269,12 +287,14 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
                 }
               >
                 {["any", "fast", "medium", "slow"].map((k) => (
-                  <option key={k}>{k}</option>
+                  <option key={k} value={k}>
+                    {tr(k)}
+                  </option>
                 ))}
               </select>
             </label>
             <label>
-              New vs. familiar{" "}
+              {tr("New vs. familiar")}{" "}
               <select
                 value={p.familiarity}
                 onChange={(e) =>
@@ -284,20 +304,23 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
                 }
               >
                 {["balanced", "new", "familiar"].map((k) => (
-                  <option key={k}>{k}</option>
+                  <option key={k} value={k}>
+                    {tr(k)}
+                  </option>
                 ))}
               </select>
             </label>
           </div>
           <p className="muted">
-            Vocals and missing tempo or energy values are estimated from tags.
-            Older favors releases before 2000.
+            {tr(
+              "Vocals and missing tempo or energy values are estimated from tags. Older favors releases before 2000.",
+            )}
           </p>
           <p role="status">
-            {result.changes} {result.notice} {result.clarify}
+            {changes(result.changes)} {tr(result.notice)} {tr(result.clarify)}
           </p>
           {!result.items.length && (
-            <p>No matches. Try another mood or reset the filters.</p>
+            <p>{tr("No matches. Try another mood or reset the filters.")}</p>
           )}
           <Tracks
             items={result.items}
@@ -317,7 +340,7 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
                     )
                   }
                 />{" "}
-                Mood Card
+                {tr("Mood Card")}
               </label>
             )}
           />
@@ -331,8 +354,9 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
             <Sparkles />
             <input
               className="grow"
-              placeholder="Try “less vocals and older songs”"
-              aria-label="Refine results"
+              dir="auto"
+              placeholder={tr("Try “less vocals and older songs”")}
+              aria-label={tr("Refine results")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
@@ -340,15 +364,21 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
               disabled={busy || !message.trim() || lengthOf(message) > 300}
               className="primary"
             >
-              Refine <Send />
+              {tr("Refine")} <Send />
             </button>
           </form>
-          {result.clarify && <p>{result.clarify}</p>}
+
           <div className="panel stack">
-            <h2>Mood Card · {selected.length} / 5</h2>
+            <h2>
+              {tr("Mood Card ·")}{" "}
+              <bdi dir="ltr">
+                {num(selected.length)} / {num(5)}
+              </bdi>
+            </h2>
             <p>
-              Pick up to five tracks to share with a generated caption. Your
-              mood stays private unless you include it.
+              {tr(
+                "Pick up to five tracks to share with a generated caption. Your mood stays private unless you include it.",
+              )}
             </p>
             <strong>
               {selected
@@ -362,7 +392,9 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
                   checked={shareText}
                   onChange={(e) => setShare(e.target.checked)}
                 />{" "}
-                Include “{original.text}”
+                {tr("Include")} {fa ? "«" : "“"}
+                <bdi>{original.text}</bdi>
+                {fa ? "»" : "”"}
               </label>
             )}
             {!!original?.emoji.length && (
@@ -372,7 +404,7 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
                   checked={shareEmoji}
                   onChange={(e) => setEmojiShare(e.target.checked)}
                 />{" "}
-                Include {original.emoji.join(" ")}
+                {tr("Include")} {original.emoji.join(" ")}
               </label>
             )}
             <button
@@ -380,12 +412,12 @@ export function Discover({ lib, busy }: { lib: Library; busy: boolean }) {
               disabled={!selected.length}
               onClick={makeCard}
             >
-              Create public card
+              {tr("Create public card")}
             </button>
             {card && (
               <>
                 <b>
-                  {card.provenance} · {card.caption}
+                  {tr(card.provenance)} · {generated(card.caption)}
                 </b>
                 {card.provenance === "Template" && <Notice />}
                 <Share path={"/m/" + card.token} lib={lib} />

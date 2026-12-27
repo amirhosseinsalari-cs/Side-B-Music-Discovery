@@ -2,7 +2,7 @@ import { useId } from "react";
 import { AudioLines } from "lucide-react";
 export function Brand() {
   return (
-    <a className="brand" href="/">
+    <a className="brand" href="/" dir="ltr" lang="en">
       <span>
         <AudioLines strokeWidth={2.6} />
       </span>
@@ -86,7 +86,15 @@ const palettes = [
   ["#e4acc8", "#3d4466", "#9f6380", "#fde7cd"],
   ["#424535", "#94ab7b", "#f7eed1", "#eb6d47"],
 ];
-export function Cover({ id, title }: { id: string; title: string }) {
+export function Cover({
+  id,
+  title,
+  fa = false,
+}: {
+  id: string;
+  title: string;
+  fa?: boolean;
+}) {
   const n = Number(id.split(":")[1]) || 0,
     [a, b, c, d] = palettes[(n + Math.floor(n / 8)) % 8],
     grain = useId();
@@ -98,7 +106,7 @@ export function Cover({ id, title }: { id: string; title: string }) {
       className="cover"
       viewBox="0 0 240 240"
       role="img"
-      aria-label={title + " cover"}
+      aria-label={fa ? "جلد " + title : title + " cover"}
     >
       <defs>
         <filter id={grain}>

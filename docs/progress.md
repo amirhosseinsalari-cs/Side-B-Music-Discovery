@@ -2,6 +2,8 @@
 
 Local feature branch `feature/offline-discovery`. User selected offline mocks and a new local repository. No remote or external submission. [Requirements](requirements.md) cover UC1–UC8, the extra, priorities and acceptance details. See [checks](verification.md), [provider gate](provider-decision.md) and [demo](demo.md).
 
+The user requested English and Persian UI support. [Bilingual checks](verification.md#persian-interface) extend the local evidence for PB-007, PB-009, PB-024–027, PB-034, PB-038, PB-066–067 and PB-082–083. The [Persian music review](provider-decision.md#persian-music) adds a secondary metadata recommendation for PB-011. No acceptance status or points changed.
+
 **No PB story is externally verified, merged or accepted.** Local means code with related local tests. Partial means a narrower implementation or check. Drafts require review. Open includes research or code awaiting operational proof. Dependencies in the After column remain formally open through acceptance. All work downstream of PB-011, including PB-016 and PB-069, is provisional. Mock metadata and simulated AI cannot establish live feasibility.
 
 The Sprint 1 capacity checkpoint has zero accepted points out of 42. No measured velocity yet. Keep all 69 Must stories in scope. No course reduction proposed. Follow up first on the approved provider decision and clean Compose run, then hosted CI, security and privacy review, rehearsals, PR and PO sign-off.

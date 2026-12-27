@@ -42,6 +42,21 @@ Use the lockfile command above for subsequent installations. The sandbox initial
 
 Earlier failed assertions included an ambiguous label for the pre-2000 filter and sampling a Curator checkbox before the API completed. The browser suite now checks the profile text and waits for confirmed mode. Screenshot review exposed a dark-on-dark home button, corrected in the final build. The 360 px test also forces artwork load failure, checks inline fallback covers and verifies no horizontal document overflow.
 
+## Persian interface
+
+25 December 2026, local branch, offline providers, Chrome at 1280 and 360 pixels. Windows sandbox restrictions blocked Node user lookup and loopback requests. The affected commands passed with local process access.
+
+|Command|Result|
+|---|---|
+|`npm.cmd run lint` and `npm.cmd run typecheck`|Passed.|
+|`npm.cmd run build`|Passed, including type checks and the local font bundle.|
+|`npm.cmd run test`|32 tests passed across four files. [Language tests](../tests/persian.test.ts) include all mood labels, Arabic keyboard variants, private text minimization and mock explanations.|
+|`npm.cmd run eval:mock`|22 of 22 eligible cases matched, four expected rejections. All 220 results stayed in their candidate pools.|
+|`npm.cmd run test:e2e`|Five browser journeys and one simulated outage passed. [Persian journeys](../tests/browser/persian.spec.ts) check the initial server response, language persistence, mid-edit switching, refinement, public card privacy, history, collection suggestions, mobile width and errors.|
+|`git diff --check`|Passed.|
+
+The Persian results use the same fictional recordings. Language support does not establish Persian catalog coverage, general Persian language understanding, cross-browser accessibility or preview rights.
+
 ## Acceptance boundaries
 
 - PB-011 requires approved rights, key, territory and a real metadata query with a valid preview URL. The simulated player is separate from authorized audio playback. No live model adapter or reviewed model account is configured.

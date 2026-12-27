@@ -1,3 +1,4 @@
+import { useLocale, LanguageSwitch } from "./i18n";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -33,6 +34,7 @@ function SignIn({
   done: () => Promise<void>;
   busy: boolean;
 }) {
+  const { tr } = useLocale();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [register, set] = useState(false);
@@ -50,16 +52,17 @@ function SignIn({
     <div className="entry">
       <div className="intro">
         <div className="eyebrow">
-          <span className="line" /> Music discovery
+          <span className="line" /> {tr("Music discovery")}
         </div>
         <h1>
-          Find your
+          {tr("Find your")}
           <br />
-          <em>frequency.</em>
+          <em>{tr("frequency.")}</em>
         </h1>
         <p>
-          Describe a feeling. Discover a mix. Keep the tracks that stay with
-          you.
+          {tr(
+            "Describe a feeling. Discover a mix. Keep the tracks that stay with you.",
+          )}
         </p>
         <Sleeve />
       </div>
@@ -71,13 +74,14 @@ function SignIn({
             go();
           }}
         >
-          <div className="eyebrow">Your library</div>
-          <h2>{register ? "Create account" : "Welcome back"}</h2>
+          <div className="eyebrow">{tr("Your library")}</div>
+          <h2>{register ? tr("Create account") : tr("Welcome back")}</h2>
           <label>
-            Email
+            {tr("Email")}
             <input
               required
               type="email"
+              dir="ltr"
               placeholder="you@example.com"
               autoComplete="email"
               value={email}
@@ -85,42 +89,42 @@ function SignIn({
             />
           </label>
           <label>
-            Password
+            {tr("Password")}
             <input
               required
               type="password"
               minLength={8}
               maxLength={128}
-              placeholder="At least 8 characters"
+              placeholder={tr("At least 8 characters")}
               autoComplete={register ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
           <button disabled={busy} className="primary">
-            {register ? "Create account" : "Sign in"} <ArrowRight />
+            {register ? tr("Create account") : tr("Sign in")} <ArrowRight />
           </button>
           <div className="center">
-            {register ? "Already a member?" : "New to Side B?"}{" "}
+            {register ? tr("Already a member?") : tr("New to Side B?")}{" "}
             <button
               className="link"
               type="button"
               onClick={() => set(!register)}
             >
-              {register ? "Sign in" : "Create account"}
+              {register ? tr("Sign in") : tr("Create account")}
             </button>
           </div>
-          <div className="divider">or</div>
+          <div className="divider">{tr("or")}</div>
           <button
             type="button"
             disabled={busy}
             className="demo"
             onClick={() => go(true)}
           >
-            <Disc3 /> Try the listener demo
+            <Disc3 /> {tr("Try the listener demo")}
           </button>
           <small className="center">
-            Sample tracks · Mock AI · Silent previews
+            {tr("Sample tracks · Mock AI · Silent previews")}
           </small>
         </form>
       </div>
@@ -146,6 +150,7 @@ export function Studio({
   token: string;
   status: number;
 }) {
+  const { tr, generated } = useLocale();
   const [me, user] = useState<Me | null>(null),
     [collections, sets] = useState<Collection[]>([]),
     [saves, setSaves] = useState<Track[]>([]),
@@ -241,17 +246,18 @@ export function Studio({
                   href={path === "home" ? "/" : "/" + path}
                 >
                   <Icon />
-                  {title}
+                  {tr(title)}
                 </a>
               ))}
           </nav>
         )}
         <div className="row">
-          <span className="badge">Local demo</span>
+          <LanguageSwitch />
+          <span className="badge">{tr("Local demo")}</span>
           {me && (
             <button
               className="icon"
-              aria-label="Sign out"
+              aria-label={tr("Sign out")}
               onClick={() =>
                 run(async () => {
                   await api("/auth/logout", "POST");
@@ -266,51 +272,52 @@ export function Studio({
       </header>
       {count > 0 && (
         <div role="status" className="toast">
-          Loading…
+          {tr("Loading…")}
         </div>
       )}
       {error && (
         <div role="alert" className="toast error">
-          {error} <button onClick={() => run(retry.current)}>Retry</button>
-          <button aria-label="Dismiss" onClick={() => fail("")}>
+          {tr(error)}{" "}
+          <button onClick={() => run(retry.current)}>{tr("Retry")}</button>
+          <button aria-label={tr("Dismiss")} onClick={() => fail("")}>
             ×
           </button>
         </div>
       )}
       {success && (
         <div role="status" className="toast">
-          {success}
+          {tr(success)}
         </div>
       )}
       {status !== 200 ? (
         <main>
           <h1>
             {status === 403
-              ? "Admin access required"
+              ? tr("Admin access required")
               : status === 404
-                ? "This link is unavailable"
-                : "Unable to open this page"}
+                ? tr("This link is unavailable")
+                : tr("Unable to open this page")}
           </h1>
-          <a href="/">Return home</a> · <a href="">Retry</a>
+          <a href="/">{tr("Return home")}</a> · <a href="">{tr("Retry")}</a>
         </main>
       ) : !ready ? (
-        <main>Opening Side B…</main>
+        <main>{tr("Opening Side B…")}</main>
       ) : !me && !shared ? (
         <SignIn run={run} busy={!!count} done={init} />
       ) : (
         <main aria-busy={!!count}>
           {!shared && page !== "home" && page !== "discover" && (
-            <h1>{nav.find(([p]) => p === page)?.[1]}</h1>
+            <h1>{tr(nav.find(([p]) => p === page)?.[1])}</h1>
           )}
           {page === "home" && (
             <>
               <section className="hero">
                 <div>
-                  <div className="eyebrow">Mood radio / 07</div>
-                  <h1>What’s your mood?</h1>
-                  <p>Start with a feeling, a few tags or an emoji.</p>
+                  <div className="eyebrow">{tr("Mood radio / 07")}</div>
+                  <h1>{tr("What’s your mood?")}</h1>
+                  <p>{tr("Start with a feeling, a few tags or an emoji.")}</p>
                   <a className="primary" href="/discover">
-                    Describe a mood <ArrowRight />
+                    {tr("Describe a mood")} <ArrowRight />
                   </a>
                 </div>
                 <Sleeve />
@@ -320,10 +327,10 @@ export function Studio({
                   <div className="section">
                     <div>
                       <div className="eyebrow">
-                        Your daily mix · {mix.copySource}
+                        {tr("Your daily mix ·")} {tr(mix.copySource)}
                       </div>
-                      <h2>{mix.title}</h2>
-                      <p>{mix.summary}</p>
+                      <h2>{generated(mix.title)}</h2>
+                      <p>{generated(mix.summary)}</p>
                     </div>
                     {!!mix.items.length && (
                       <div className="row">
@@ -334,7 +341,8 @@ export function Studio({
                   {mix.fallback && <Notice />}
                   {!mix.items.length && (
                     <p>
-                      No daily picks yet. <a href="/">Retry mix</a>
+                      {tr("No daily picks yet.")}{" "}
+                      <a href="/">{tr("Retry mix")}</a>
                     </p>
                   )}
                   <Tracks items={mix.items} lib={lib} />
@@ -348,8 +356,9 @@ export function Studio({
               <Tracks items={saves} lib={lib} />
             ) : (
               <p>
-                No saved tracks yet. <a href="/discover">Describe a mood</a> to
-                find some.
+                {tr("No saved tracks yet.")}{" "}
+                <a href="/discover">{tr("Describe a mood")}</a>{" "}
+                {tr("to find some.")}
               </p>
             ))}
           {page === "collections" && <Collections lib={lib} />}
@@ -362,8 +371,8 @@ export function Studio({
               ))
             ) : (
               <p>
-                Open a shared collection to follow it.{" "}
-                <a href="/discover">Explore music</a>
+                {tr("Open a shared collection to follow it.")}{" "}
+                <a href="/discover">{tr("Explore music")}</a>
               </p>
             ))}
           {page === "admin" && me?.admin && <Admin lib={lib} />}
@@ -377,10 +386,12 @@ export function Studio({
           {card && (
             <>
               {card.provenance === "Template" && <Notice />}
-              <div className="eyebrow">Mood Card · {card.provenance}</div>
-              <h1>{card.caption}</h1>
+              <div className="eyebrow">
+                {tr("Mood Card ·")} {tr(card.provenance)}
+              </div>
+              <h1>{generated(card.caption)}</h1>
               <p>
-                {card.shared.text} {card.shared.emoji?.join(" ")}
+                <bdi>{card.shared.text}</bdi> {card.shared.emoji?.join(" ")}
               </p>
               <Tracks lib={lib} items={card.items} guest />
             </>
@@ -389,8 +400,9 @@ export function Studio({
       )}
       {(me || shared) && (
         <footer>
-          Side B / Local demo · Fictional catalog · Mock AI · Silent 30-second
-          preview clock
+          {tr(
+            "Side B / Local demo · Fictional catalog · Mock AI · Silent 30-second preview clock",
+          )}
         </footer>
       )}
     </>
