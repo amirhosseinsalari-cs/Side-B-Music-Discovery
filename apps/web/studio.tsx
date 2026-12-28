@@ -11,8 +11,12 @@ import {
   History as HistoryIcon,
   Radio,
   Shield,
+  Users,
 } from "lucide-react";
-import type { Card, Collection, Me, Mix, Track } from "@mood/contracts";
+import type { Card, Collection, Me, Mix, Track, Social } from "@mood/contracts";
+import { Notifications, useLive, useSharedLikes } from "./social-tools";
+import { Connect, MusicProfile } from "./connect";
+import { Messages } from "./inbox";
 import { Brand, Sleeve } from "./art";
 import { api, ApiError, type Run } from "./api";
 import { Discover, Notice } from "./discover";
@@ -134,6 +138,7 @@ function SignIn({
 const nav = [
   ["home", "Home", Disc3],
   ["discover", "Discover", Compass],
+  ["connect", "Connect", Users],
   ["favorites", "Favorites", Heart],
   ["collections", "Collections", LibraryBig],
   ["history", "History", HistoryIcon],
@@ -231,6 +236,21 @@ export function Studio({
     player,
     toast,
   } satisfies Library;
+  const socialPage = ["connect", "inbox", "profile"].includes(page);
+  const {
+    data,
+    error: networkError,
+    refresh,
+  } = useLive<Social>(
+    me && socialPage ? "/social" : "",
+    page === "inbox" ? 4000 : page === "connect" ? 12000 : 0,
+  );
+  const network = data ? { data, lib, refresh } : null;
+  const cardLikes = useSharedLikes(
+    lib,
+    card ? "card:" + token : "",
+    card?.items ?? [],
+  );
   return (
     <>
       <header>
@@ -252,6 +272,7 @@ export function Studio({
           </nav>
         )}
         <div className="row">
+          {me && <Notifications lib={lib} />}
           <LanguageSwitch />
           <span className="badge">{tr("Local demo")}</span>
           {me && (
@@ -307,8 +328,29 @@ export function Studio({
       ) : (
         <main aria-busy={!!count}>
           {!shared && page !== "home" && page !== "discover" && (
-            <h1>{tr(nav.find(([p]) => p === page)?.[1])}</h1>
+            <h1>
+              {tr(
+                page === "inbox"
+                  ? "Messages"
+                  : page === "alerts"
+                    ? "Notifications"
+                    : nav.find(([p]) => p === page)?.[1],
+              )}
+            </h1>
           )}
+          {socialPage &&
+            !network &&
+            (networkError ? (
+              <button onClick={refresh}>
+                {tr(networkError)} · {tr("Retry")}
+              </button>
+            ) : (
+              <p>{tr("Loading…")}</p>
+            ))}
+          {network && page === "connect" && <Connect network={network} />}
+          {network && page === "inbox" && <Messages network={network} />}
+          {network && page === "profile" && <MusicProfile network={network} />}
+          {page === "alerts" && <Notifications lib={lib} full />}
           {page === "home" && (
             <>
               <section className="hero">
@@ -379,6 +421,7 @@ export function Studio({
           {publicSet && (
             <PublicCollection
               c={publicSet}
+              token={token}
               lib={lib}
               following={following.some((c) => c.id === publicSet.id)}
             />
@@ -393,7 +436,13 @@ export function Studio({
               <p>
                 <bdi>{card.shared.text}</bdi> {card.shared.emoji?.join(" ")}
               </p>
-              <Tracks lib={lib} items={card.items} guest />
+              {cardLikes()}
+              <Tracks
+                lib={lib}
+                items={card.items}
+                guest
+                extra={(t) => cardLikes(t.id)}
+              />
             </>
           )}
         </main>

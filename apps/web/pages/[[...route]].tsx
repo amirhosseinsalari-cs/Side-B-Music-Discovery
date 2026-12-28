@@ -14,6 +14,9 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
     []) as string[];
   const valid = [
     "home",
+    "connect",
+    "inbox",
+    "alerts",
     "discover",
     "favorites",
     "collections",

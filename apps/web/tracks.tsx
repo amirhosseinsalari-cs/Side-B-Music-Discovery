@@ -265,6 +265,9 @@ export function Tracks({
             )}
             {adding === t.id && (
               <div className="stack add">
+                <a href={"/connect?song=" + encodeURIComponent(t.id)}>
+                  {tr("Share on Connect")}
+                </a>
                 {lib.collections
                   .filter((c) => c.moderation !== "deleted")
                   .map((c) => (

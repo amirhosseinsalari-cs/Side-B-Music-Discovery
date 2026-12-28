@@ -1,5 +1,7 @@
 # Side B • Mood-based music discovery
 
+**Project contributors** · Amirhossein Salari and Saman Khonji
+
 Project 07, Shiraz University. Describe a mood in words, tags or emoji, get a ranked list, adjust it, and save or share music. The local edition uses **40 fictional catalog records, a deterministic model simulator and a silent preview clock**. No paid key, audio, remote music or model traffic. Use only sample data on this machine.
 
 **API budget is $0.** The demo requires no provider account. [Jamendo's noncommercial API and local-only Ollama](docs/provider-decision.md) are candidates for future evaluation. Both live modes remain disabled.
@@ -28,6 +30,10 @@ Open [localhost:3000](http://localhost:3000). Choose **Try the listener demo** o
 |Listener|listener@demo.test|listen-local|
 |Curator|curator@demo.test|listen-local|
 |Admin|admin@demo.test|listen-local|
+
+### Try Connect with a friend
+
+Open [Connect](http://localhost:3000/connect) as the listener in one window and as the curator in a separate private window. Share a song as Aria, then react or request a chat as Nika. Only the recipient can accept. Try a private song letter, Guess My Mood or the joint mix. New accounts opt in from Profile. [Demo instructions and privacy settings](docs/social.md) explain the mock plans and local data. Use sample content with the shared accounts.
 
 ### Four services
 

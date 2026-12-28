@@ -26,6 +26,15 @@ MoodEntry -> MoodProfile [headlabel="1" label="original"]
 DiscoverySession -> MoodProfile [headlabel="1" label="current"]
 Feedback -> {DailyMix Track} [headlabel="0..1" taillabel="*" label="xor"]
 ModerationEvent [label="{ModerationEvent|actor, target, action, reason}"]
+SocialProfile [label="{SocialProfile|alias, photo, genres, pin, listed, requests}"]
+SocialEvent [label="{SocialEvent|actor, recipient, topic, kind, symbol, seen}"]
+ChatPair [label="{ChatPair|sender, recipient, intro, status}"]
+ChatMessage [label="{ChatMessage|sender, body, song, seen}"]
+User -> SocialProfile [headlabel="0..1"]
+User -> {SocialPost SocialEvent ChatPair SocialReport SocialBlock SocialUsage}
+ChatPair -> ChatMessage
+ChatMessage -> ChatRound [headlabel="0..1"]
+Track -> {SocialPost ChatMessage ChatRound}
 edge [style=dashed headlabel="" taillabel=""]
 Report -> ModerationEvent [label="decision"]
 Discovery -> {AI Gateway DiscoverySession DailyMix}

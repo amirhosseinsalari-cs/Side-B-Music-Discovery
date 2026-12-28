@@ -57,6 +57,42 @@ Earlier failed assertions included an ambiguous label for the pre-2000 filter an
 
 The Persian results use the same fictional recordings. Language support does not establish Persian catalog coverage, general Persian language understanding, cross-browser accessibility or preview rights.
 
+## Connect
+
+The [two-account walkthrough](social.md) uses the existing offline app. Run browser tests with the regular demo stopped because they also use port 4000. Chrome and PGlite ran on Windows. Use test data only.
+
+| Command | Result |
+|---|---|
+|`npm.cmd install --ignore-scripts --no-audit --no-fund --save-exact sharp@0.35.6`|Pinned the image processor as a direct dependency.|
+|`npm.cmd run diagrams`|Generated eight diagrams including the schema for 26 tables.|
+|`npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`|Passed.|
+|`npm.cmd run test -- tests/social.test.ts`|All seven [social API cases](../tests/social.test.ts) passed. They include photo resizing and visibility, reaction withdrawal, muted alerts, access checks after share revocation, consent, game secrecy, concurrent quotas, blocking and reporting.|
+|`npm.cmd run test`|39 tests passed in five files.|
+|`npm.cmd run eval:mock`|22 of 22 eligible cases matched, four expected rejections, 220 of 220 results verified in their pools.|
+|`npm.cmd run test:e2e`|Seven normal Chrome journeys passed, followed by the simulated outage test. The [social journey](../tests/browser/social.spec.ts) uses two isolated browser contexts, a private save, a like, unread notification, song letters, a test plan change, a bilingual guessing game, 360-pixel Persian screens and a profile image reload.|
+|`git diff --check`|Passed.|
+
+I ran `npm.cmd start` against the persistent local database after the browser tests. The health and Persian Connect page requests both returned HTTP 200. The HTML set Persian and right-to-left direction. Signing in as the synthetic listener confirmed the opted-in Aria profile, Nika in the directory and 40 fixture tracks. The test signed out afterward.
+
+```powershell
+$health = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:3000/api/health' -TimeoutSec 8
+$health.StatusCode
+$health.Content
+$connect = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:3000/connect' -Headers @{'Accept-Language'='fa-IR'} -TimeoutSec 8
+$connect.StatusCode
+$connect.Content -match 'lang="fa" dir="rtl"'
+$connect.Content.Substring(0,90)
+$ErrorActionPreference = 'Stop'
+$headers = @{'X-Mood-Request'='1'}
+$root = 'http://127.0.0.1:3000/api'
+$login = Invoke-RestMethod -Uri "$root/auth/login" -Method Post -Headers $headers -ContentType "application/json" -Body '{"email":"listener@demo.test","password":"listen-local"}' -SessionVariable demoClient
+$info = Invoke-RestMethod -Uri "$root/social" -WebSession $demoClient
+[PSCustomObject]@{ demoProfile = ($info.me.alias -eq 'Aria' -and $info.me.listed); demoPartner = ($info.people.alias -contains 'Nika'); offlineSongs = $info.songs.Count }
+Invoke-RestMethod -Uri "$root/auth/logout" -Method Post -Headers $headers -ContentType "application/json" -Body '{}' -WebSession $demoClient | Out-Null
+```
+
+The in-app alerts poll while a page is open. There is no push delivery, checkout, billing service, real music provider, live model or physical iOS device check. Large-directory performance, deployment and policy review are outstanding.
+
 ## Acceptance boundaries
 
 - PB-011 requires approved rights, key, territory and a real metadata query with a valid preview URL. The simulated player is separate from authorized audio playback. No live model adapter or reviewed model account is configured.

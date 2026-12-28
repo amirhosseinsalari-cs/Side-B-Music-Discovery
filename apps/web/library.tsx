@@ -1,4 +1,5 @@
 import { useLocale } from "./i18n";
+import { SocialReports, useSharedLikes } from "./social-tools";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import {
@@ -480,11 +481,14 @@ export function PublicCollection({
   lib,
   c,
   following,
+  token,
 }: {
   lib: Library;
   c: Collection & { unavailable?: boolean };
   following: boolean;
+  token?: string;
 }) {
+  const likes = useSharedLikes(lib, token ? "set:" + token : "", c.items ?? []);
   const { tr, num } = useLocale();
   const [reason, set] = useState<string>(reasons[0]),
     [note, setNote] = useState("");
@@ -503,7 +507,8 @@ export function PublicCollection({
           <p>
             {c.description} {tr(c.provenance.summary)}
           </p>
-          <Tracks lib={lib} items={c.items} guest />
+          {likes()}
+          <Tracks lib={lib} items={c.items} guest extra={(t) => likes(t.id)} />
         </>
       )}
       {lib.me ? (
@@ -573,6 +578,7 @@ export function Admin({ lib }: { lib: Library }) {
   useEffect(() => load(status), []);
   return (
     <div className="stack">
+      <SocialReports lib={lib} />
       <h2>{tr("Reports")}</h2>
       <select
         value={status}

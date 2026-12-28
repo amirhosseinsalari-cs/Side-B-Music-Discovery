@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Store } from "../../db";
 import type { Track } from "@mood/contracts";
 import { requireThat } from "./reliability";
+import { blocked } from "./social-common";
 export const id = z.uuid();
 export const token = z.string().regex(/^[\w-]{32}$/);
 export const confirm = z.strictObject({ confirm: z.literal(true) });
@@ -27,7 +28,13 @@ export async function verify(
  union all select 1 from mixes where owner=$1 and (result->'items') @> jsonb_build_array(jsonb_build_object('id',$2::text))
  union all select 1 from collections c join collection_tracks ct on ct.collection=c.id join users u on u.id=c.owner
  where ct.track=$2 and (c.owner=$1 or (c.token is not null and u.curator and c.moderation='active'))
- union all select 1 from cards c join card_tracks ct on ct.card=c.id where c.owner=$1 and ct.track=$2`,
+ union all select 1 from cards c join card_tracks ct on ct.card=c.id where c.owner=$1 and ct.track=$2
+ union all select 1 from social_posts s join social_targets t on t.topic='pick:'||s.id
+ where s.track=$2 and s.owner not in ${blocked}
+ union all select 1 from social_profiles p where p.listed and p.pin=$2 and p.owner not in ${blocked}
+ union all select 1 from chat_pairs c join chat_messages m on m.pair=c.id
+ left join chat_rounds r on r.challenge=m.id
+ where c.status='accepted' and (c.sender=$1 or c.recipient=$1) and $2 in (m.song,r.second_song,r.third_song)`,
       [owner, track],
     );
     requireThat(row, 404, "Reopen the track from your results.");

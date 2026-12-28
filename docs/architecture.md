@@ -8,7 +8,10 @@ The web process proxies only to the configured API service. Media is local. The 
 
 ## Data and concurrency
 
-Versioned SQL runs under a migration lock. Read [core](../db/migrations/001_core.sql) and [audit](../db/migrations/002_moderation.sql) for full column constraints and indexes. The ER export includes 17 domain tables. The migrations bookkeeping table is internal. Using pg and PGlite instead of Prisma keeps the same SQL and constraints in both paths. Run the PostgreSQL and Redis job before treating native tests as infrastructure proof.
+Versioned SQL runs under a migration lock. Read [core](../db/migrations/001_core.sql), [audit](../db/migrations/002_moderation.sql) and [Connect](../db/migrations/003_social.sql) for column constraints and indexes. The ER export includes 26 domain tables. The migrations bookkeeping table is internal. Using pg and PGlite keeps the same SQL and constraints in both paths. Run the PostgreSQL and Redis job before treating native tests as infrastructure proof.
+
+- [Connect](social.md) uses a separate opt-in profile. Its visibility and image changes commit together. The social_targets view resolves current shares and member picks. Reading reactions and alerts joins against that view, so withdrawal or story expiry hides the corresponding activity. Private favorites use the library path and never create a reaction.
+- Chat operations lock the two user rows in ID order. A unique unordered pair records the invitation state. Acceptance, block checks, UTC usage updates, message creation and notifications use database transactions. Per-sender client IDs deduplicate successful retries. A game stores the secret separately and the API redacts it for the other listener until the answer has been recorded. Blocking deletes the pair, conversation, games and events between the two users.
 
 - A root key is unique per owner. A discovery shares its mood's primary key. Profile, candidate display snapshots, the latest six deltas and ordered daily results use JSONB. Only the current returned set can be used with its revision. Stale updates lose a conditional write. Refinement preserves the root and unsubmitted input.
 - Activities use a composite mood/owner relationship. No relationship is guessed for unrelated actions. Favorite and collection activity is written only for a new insertion. Collection changes lock the parent. A deferred position constraint allows an atomic reorder with exact membership.
@@ -18,7 +21,7 @@ Versioned SQL runs under a migration lock. Read [core](../db/migrations/001_core
 
 ## Limits and handoff
 
-The application is a single-instance local demo. Quotas, mock media state and daily single-flight protection are process-local. A database unique constraint also protects same-day insertion. Redis is for normalized nonpersonal catalog records only. General LLM caching is deferred. Obtain written data handling limits and implement refresh and retention before any real catalog use. The current mock interpreter extracts known cues locally. Unsupported moods are approximate. The ranker uses a strict allowlist of grounded mock explanations. Real model language quality and human relevance remain open.
+The application is a single-instance local demo. Per-minute limits, mock media state and daily single-flight protection are process-local. Daily message and request usage is persistent. A database unique constraint also protects same-day mix insertion. Redis is for normalized nonpersonal catalog records only. General LLM caching is deferred. Obtain written data handling limits and implement refresh and retention before any real catalog use. The current mock interpreter extracts known cues locally. Unsupported moods are approximate. The ranker uses a strict allowlist of grounded mock explanations. Real model language quality and human relevance remain open.
 
 ## Design files
 

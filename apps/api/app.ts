@@ -14,6 +14,7 @@ import { Discovery } from "./discovery";
 import { Gateway, MockCatalog, memoryCache, type Cache } from "./catalog";
 import { collections } from "./collections";
 import { sharing } from "./sharing";
+import { social } from "./social";
 import { metrics } from "./metrics";
 
 const account = z.strictObject({
@@ -45,6 +46,7 @@ export async function createApp(
     res.locals.requestId = randomUUID();
     next();
   });
+  app.put("/api/social/profile", express.json({ limit: "512kb" }));
   app.use(express.json({ limit: "16kb" }));
   app.use(
     session({
@@ -416,6 +418,7 @@ export async function createApp(
   });
   collections(api, db, ai);
   sharing(api, db, ai);
+  social(api, db, c.APP_ENV);
   api.get("/admin/usage", async (_req, res) => {
     res.json(await metrics(db, c.PRICE_PER_MILLION));
   });

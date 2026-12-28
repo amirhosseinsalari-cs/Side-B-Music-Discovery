@@ -21,11 +21,14 @@ i[label="Create a Mood Card"]
 j[label="View shared music"]
 k[label="Follow or report"]
 l[label="Get daily mix"]
+m[label="Join Connect, share picks and react"]
+n[label="Manage requests and exchange song letters"]
+o[label="Review listener reports"]
 }
 edge [dir=none]
-Listener -> {a b c d e f i k l}
+Listener -> {a b c d e f i k l m n}
 Curator -> g
-Admin -> h
+Admin -> {h o}
 Guest -> j
 {a b c e i l} -> Model
 {b c d l} -> Music
