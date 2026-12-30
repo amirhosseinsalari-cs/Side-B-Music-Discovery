@@ -5,6 +5,7 @@ import "../emoji/color.css";
 import { LocaleProvider, useLocale } from "../i18n";
 import "../style.css";
 import "../social.css";
+import "../yours.css";
 import type { AppProps } from "next/app";
 import Head from "next/head";
 export default function App({ Component, pageProps }: AppProps) {

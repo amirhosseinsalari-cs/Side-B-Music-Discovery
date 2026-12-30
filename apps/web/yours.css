@@ -1,0 +1,133 @@
+.lab {
+  gap: 22px;
+  overflow-wrap: anywhere;
+}
+.lab select,
+.lab input {
+  max-width: 100%;
+  min-width: 0;
+}
+.lab .tabs {
+  gap: 7px;
+}
+.lab .tabs button {
+  font-size: 14px;
+}
+.press-grid,
+.journey-line {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.press-grid > * {
+  min-width: 0;
+}
+.press,
+.turntable,
+.sky {
+  padding: clamp(18px, 3vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+}
+.press {
+  background: #e5ebdc;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 17px;
+}
+.press label select,
+.lab label select {
+  display: block;
+  margin-block-start: 7px;
+}
+.press .row {
+  gap: 9px;
+}
+.press .row label {
+  flex: 1;
+}
+.press label select {
+  width: 100%;
+}
+.turntable,
+.sky {
+  background: #15312d;
+  color: #fffaf0;
+  overflow: hidden;
+  text-align: center;
+}
+.turntable {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  position: relative;
+  isolation: isolate;
+}
+.turntable:before {
+  content: "";
+  position: absolute;
+  border: 1px solid #ffffff29;
+  border-radius: 50%;
+  width: 90%;
+  aspect-ratio: 1;
+  top: -30%;
+  inset-inline-start: 25%;
+  z-index: -1;
+  box-shadow:
+    0 0 0 19px #183631,
+    0 0 0 20px #ffffff15,
+    0 0 0 39px #183631,
+    0 0 0 40px #ffffff18;
+}
+.turntable img {
+  width: min(86%, 370px);
+  transform: rotate(-5deg);
+  border-radius: 8px;
+  box-shadow: 0 18px 40px #001b1799;
+}
+.turntable strong {
+  font-size: 21px;
+}
+.journey-line > div {
+  border-inline-start: 5px solid;
+  padding-inline-start: 12px;
+}
+.journey-line .song-row {
+  background: transparent;
+  padding-inline-start: 0;
+}
+.dna-card,
+.sky {
+  width: 100%;
+  border-radius: 22px;
+  align-self: center;
+}
+.small-vinyl {
+  width: 120px;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .press-grid,
+  .journey-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .turntable {
+    grid-row: 1;
+    padding-block: 28px;
+  }
+  .turntable img {
+    width: 165px;
+  }
+  .lab .row {
+    flex-wrap: wrap;
+  }
+  .lab .sky {
+    padding: 4px;
+  }
+  .lab .tabs button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}

@@ -12,11 +12,13 @@ import {
   Radio,
   Shield,
   Users,
+  Sparkles,
 } from "lucide-react";
 import type { Card, Collection, Me, Mix, Track, Social } from "@mood/contracts";
 import { Notifications, useLive, useSharedLikes } from "./social-tools";
 import { Connect, MusicProfile } from "./connect";
 import { Messages } from "./inbox";
+import { Yours, Finale } from "./yours";
 import { Brand, Sleeve } from "./art";
 import { api, ApiError, type Run } from "./api";
 import { Discover, Notice } from "./discover";
@@ -138,6 +140,7 @@ function SignIn({
 const nav = [
   ["home", "Home", Disc3],
   ["discover", "Discover", Compass],
+  ["yours", "Make it yours", Sparkles],
   ["connect", "Connect", Users],
   ["favorites", "Favorites", Heart],
   ["collections", "Collections", LibraryBig],
@@ -348,6 +351,7 @@ export function Studio({
               <p>{tr("Loading…")}</p>
             ))}
           {network && page === "connect" && <Connect network={network} />}
+          {page === "yours" && <Yours lib={lib} />}
           {network && page === "inbox" && <Messages network={network} />}
           {network && page === "profile" && <MusicProfile network={network} />}
           {page === "alerts" && <Notifications lib={lib} full />}
@@ -437,6 +441,13 @@ export function Studio({
                 <bdi>{card.shared.text}</bdi> {card.shared.emoji?.join(" ")}
               </p>
               {cardLikes()}
+              {me && card.items.length === 4 && (
+                <Finale
+                  lib={lib}
+                  token={token}
+                  existing={card.items.map((t) => t.id)}
+                />
+              )}
               <Tracks
                 lib={lib}
                 items={card.items}

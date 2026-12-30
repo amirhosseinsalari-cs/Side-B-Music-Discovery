@@ -1,6 +1,7 @@
 import { persianMusic } from "@mood/contracts";
 // Only UI copy and fixed API labels belong here. Keep API values in English.
 export const persian = {
+  "Make it yours": "به سلیقهٔ خودت",
   Connect: "ارتباطات",
   Messages: "پیام‌ها",
   Notifications: "اعلان‌ها",

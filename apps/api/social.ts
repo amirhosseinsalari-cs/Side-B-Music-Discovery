@@ -7,6 +7,7 @@ import { id } from "./domain";
 import { Failure, Limit, requireThat } from "./reliability";
 import { chats } from "./chats";
 import { notices } from "./notices";
+import { lab } from "./lab";
 import {
   lockPair,
   pair,
@@ -350,5 +351,6 @@ export function social(api: Router, db: Store, env: string) {
     res.json({ ok: true });
   });
   notices(api, db);
+  lab(api, db, env);
   chats(api, db);
 }
