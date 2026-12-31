@@ -1,3 +1,52 @@
+.club-grid {
+  display: grid;
+  grid-template-columns: minmax(255px, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 24px;
+}
+.club-grid > * {
+  min-width: 0;
+}
+.club-grid .press {
+  padding: 22px;
+}
+.club-grid input,
+.club-grid select {
+  width: 100%;
+}
+.club-grid input[type="checkbox"] {
+  width: auto;
+}
+.club-link {
+  background: #19332f;
+  color: #fff4dd;
+  border-radius: 18px;
+  padding: 17px 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.club-pick {
+  border-block-start: 1px solid var(--line);
+  padding-block: 14px;
+}
+.wall-panel {
+  background: linear-gradient(130deg, #f4ccad, #fbeede);
+  padding: 16px;
+  border-radius: 19px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.social-page summary,
+.lab summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .club-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .lab {
   gap: 22px;
   overflow-wrap: anywhere;

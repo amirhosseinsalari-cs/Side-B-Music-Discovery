@@ -16,7 +16,15 @@ const graph = [
   'rankdir=LR; node [shape=record,style=filled,fillcolor="#f4f4e9"]',
 ];
 for (const [, name, body] of entities) {
-  const parts = body.split(/,(?![^()]*\))/).map((s) => s.trim());
+  const additions = Array.from(
+    sql.matchAll(/alter table (\w+) add column ([^;]+);/g),
+  )
+    .filter(([, table]) => table === name)
+    .map(([, , column]) => column);
+  const parts = [body, ...additions]
+    .join(",")
+    .split(/,(?![^()]*\))/)
+    .map((s) => s.trim());
   const fields = parts
     .filter((p) =>
       /^\w+ (uuid|text|int|bigint|smallint|date|timestamptz|boolean|jsonb)\b/.test(

@@ -113,7 +113,7 @@ export function chats(api: Router, db: Store) {
  exists(select 1 from chat_rounds where answer=m.id) as "isGuess",
  case when r.challenge is not null then jsonb_build_object(
  'second',r.second_song,'third',r.third_song,'guess',a.body,
- 'mood',case when m.sender=$1 or r.answer is not null then r.mood end) end as challenge
+ 'mood',case when m.sender=$1 or (r.reveal and r.answer is not null) then r.mood end) end as challenge
  from chat_pairs c left join chat_messages m on c.id=m.pair
  left join chat_rounds r on r.challenge=m.id left join chat_messages a on a.id=r.answer
  where c.status='accepted' and
@@ -161,6 +161,7 @@ export function chats(api: Router, db: Store) {
             second: trackId,
             third: trackId,
             mood: z.enum(gameMoods),
+            reveal: z.boolean().default(true),
           })
           .optional(),
         guess: z
@@ -213,8 +214,14 @@ export function chats(api: Router, db: Store) {
       );
       if (challenge)
         await q(
-          "insert into chat_rounds(challenge,second_song,third_song,mood) values($1,$2,$3,$4)",
-          [m.id, challenge.second, challenge.third, challenge.mood],
+          "insert into chat_rounds(challenge,second_song,third_song,mood,reveal) values($1,$2,$3,$4,$5)",
+          [
+            m.id,
+            challenge.second,
+            challenge.third,
+            challenge.mood,
+            challenge.reveal,
+          ],
         );
       if (guess)
         await q("update chat_rounds set answer=$2 where challenge=$1", [

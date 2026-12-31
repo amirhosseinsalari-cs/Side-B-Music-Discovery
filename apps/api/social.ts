@@ -8,6 +8,7 @@ import { Failure, Limit, requireThat } from "./reliability";
 import { chats } from "./chats";
 import { notices } from "./notices";
 import { lab } from "./lab";
+import { community } from "./community";
 import {
   lockPair,
   pair,
@@ -87,7 +88,11 @@ export function social(api: Router, db: Store, env: string) {
       [me],
     );
     const posts = await q(
-      `select s.id,s.owner,s.track,s.kind,s.caption,s.created,s.day::text from social_posts s
+      `select s.id,s.owner,s.track,s.kind,s.caption,s.created,s.day::text,v.tracks,v.region,
+ coalesce((select jsonb_agg(jsonb_build_object('id',x.id,'track',x.track)) from wall_suggestions x
+ join chat_pairs cp on cp.id=x.pair where x.post=s.id and cp.status='accepted' and (cp.sender=$1 or cp.recipient=$1)),'[]') suggestions
+ from social_posts s
+ left join vinyl_posts v on v.post=s.id
  join social_profiles p on p.owner=s.owner and p.listed where s.owner not in ${blocked}
  and (s.kind<>'story' or s.created>now()-interval '24 hours')
  order by s.created desc limit 100`,
@@ -352,5 +357,6 @@ export function social(api: Router, db: Store, env: string) {
   });
   notices(api, db);
   lab(api, db, env);
+  community(api, db);
   chats(api, db);
 }

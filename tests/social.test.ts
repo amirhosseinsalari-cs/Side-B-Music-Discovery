@@ -273,6 +273,24 @@ test("Guess My Mood hides answers, accepts a single guess from the other partici
   expect(seen.at(-1).isGuess).toBe(true);
   expect((await snapshot(a)).usage.messages).toBe(2);
   expect((await snapshot(b)).usage.messages).toBe(1);
+  const secret = await a
+    .post(to)
+    .send({
+      ...round,
+      clientId: randomUUID(),
+      challenge: { ...round.challenge, reveal: false },
+    })
+    .expect(201);
+  await b
+    .post(back)
+    .send({
+      clientId: randomUUID(),
+      guess: { round: secret.body.id, mood: "😌" },
+    })
+    .expect(201);
+  expect(
+    (await b.get(chat + A).expect(200)).body.at(-2).challenge,
+  ).toMatchObject({ mood: null, guess: "😌" });
 });
 test("server enforces daily usage atomically, plan switch preserves usage, blocking and reports protect privacy", async () => {
   await db.q("update social_usage set messages=49,requests=3 where owner=$1", [

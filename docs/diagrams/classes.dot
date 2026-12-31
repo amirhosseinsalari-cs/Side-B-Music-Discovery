@@ -35,6 +35,19 @@ User -> {SocialPost SocialEvent ChatPair SocialReport SocialBlock SocialUsage}
 ChatPair -> ChatMessage
 ChatMessage -> ChatRound [headlabel="0..1"]
 Track -> {SocialPost ChatMessage ChatRound}
+Pressing [label="{Pressing|tracks, start mood, end mood, opens, note}"]
+Circle [label="{Circle|host, title, mode, invite, closed}"]
+Secret [label="{Secret|mood, track, thanks, mutual reveal}"]
+User -> {Pressing Circle CircleMember Secret SecretBlock}
+Circle -> CircleMember
+CircleMember -> {CircleEntry CircleVote CircleReply}
+CircleEntry -> {CircleVote CircleReply}
+SocialPost -> VinylPost [headlabel="0..1"]
+VinylPost -> WallSuggestion
+ChatPair -> {WallSuggestion DuetVote}
+MoodCard -> OpenCard [headlabel="0..1"]
+OpenCard -> CardSuggestion
+Track -> {CircleEntry Secret WallSuggestion DuetVote CardSuggestion}
 edge [style=dashed headlabel="" taillabel=""]
 Report -> ModerationEvent [label="decision"]
 Discovery -> {AI Gateway DiscoverySession DailyMix}

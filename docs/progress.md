@@ -1,10 +1,12 @@
 # Delivery status • 25 December 2026
 
-Feature branch `feature/offline-discovery` in [Mood-Based-Music-Discovery](https://github.com/samankhonji/Mood-Based-Music-Discovery). The team selected offline mocks. [Requirements](requirements.md) cover UC1–UC8, the extra, priorities and acceptance details. See [checks](verification.md), [provider gate](provider-decision.md) and [demo](demo.md).
+The `feature/make-it-yours` branch builds on the `feature/offline-discovery` snapshot in [Mood-Based-Music-Discovery](https://github.com/samankhonji/Mood-Based-Music-Discovery). The team selected offline mocks. [Requirements](requirements.md) cover UC1–UC8, the extra, priorities and acceptance details. See [checks](verification.md), [provider gate](provider-decision.md) and [demo](demo.md).
 
 The user requested English and Persian UI support. [Bilingual checks](verification.md#persian-interface) extend the local evidence for PB-007, PB-009, PB-024–027, PB-034, PB-038, PB-066–067 and PB-082–083. The [Persian music review](provider-decision.md#persian-music) adds a secondary metadata recommendation for PB-011. No acceptance status or points changed.
 
 The [Connect prototype](social.md) adds opt-in profiles, reactions, notifications and consent-based chat. The [social checks](verification.md#connect) extend local evidence for PB-003, PB-006, PB-031–032, PB-065–068, PB-073–074, PB-077–078, PB-080 and PB-082–083. The social ideas and simulated plans are additions. No new PB IDs, points or acceptance decisions were assigned.
+
+The user reported team agreement on the 22 [Make it yours ideas](make-it-yours.md). The new branch adds local pilots for D01–D10 and S01–S12. [Verification](verification.md#make-it-yours) includes two- and three-account checks. The new features are separate from the original estimates and do not establish provider approval.
 
 **No PB story is externally verified, merged or accepted.** Local means code with related local tests. Partial means a narrower implementation or check. Drafts require review. Open includes research or code awaiting operational proof. Dependencies in the After column remain formally open through acceptance. All work downstream of PB-011, including PB-016 and PB-069, is provisional. Mock metadata and simulated AI cannot establish live feasibility.
 

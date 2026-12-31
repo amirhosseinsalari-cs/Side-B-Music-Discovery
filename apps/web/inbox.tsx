@@ -5,6 +5,7 @@ import {
   type Letter,
   type Person,
   type Song,
+  type DuetVote,
 } from "@mood/contracts";
 import { api } from "./api";
 import { Plan } from "./connect";
@@ -211,6 +212,21 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
     [song, choose] = useState(""),
     [sending, busy] = useState(false);
   const [play, openGame] = useState(false);
+  const [reveal, allowReveal] = useState(true);
+  const voteUrl = "/social/duet/" + peer.id;
+  const votes = useLive<DuetVote[]>(voteUrl, 8000);
+  const weight = (id: string) =>
+    votes.data?.find((v) => v.track === id)?.score ?? 0;
+  const chooseVote = (track: string, value: number) =>
+    lib.run(async () => {
+      const selected =
+        votes.data?.find((v) => v.track === track)?.mine === value;
+      await api(voteUrl, "PUT", {
+        track,
+        vote: selected ? "clear" : value > 0 ? "up" : "down",
+      });
+      await votes.refresh();
+    });
   const [picks, selectTracks] = useState(["", "", ""]);
   const [mood, selectMood] = useState("");
   const ready = !!mood && picks.every(Boolean) && new Set(picks).size === 3;
@@ -269,13 +285,14 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
   const both = unique.filter(
     (t) => mine.includes(t.id) && theirs.includes(t.id),
   );
-  const side = (person: Person, sent: (string | null)[]) => [
-    ...new Set(
-      [person.listed ? person.pin : null, ...sent].filter(
-        (s): s is string => !!s,
+  const side = (person: Person, sent: (string | null)[]) =>
+    [
+      ...new Set(
+        [person.listed ? person.pin : null, ...sent].filter(
+          (s): s is string => !!s,
+        ),
       ),
-    ),
-  ];
+    ].sort((a, b) => weight(b) - weight(a));
   // Both people get the same order even when opening the mix from opposite sides.
   const [first, second] =
     me.id < peer.id
@@ -293,7 +310,7 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
         mix
           .flatMap((k) => find(k)?.tags ?? [])
           .filter((s) => t.tags.includes(s)).length;
-      return score(b) - score(a);
+      return score(b) - score(a) + 10 * (weight(b.id) - weight(a.id));
     })
     .slice(0, 2);
   return (
@@ -319,12 +336,51 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
                   "تا چهار آهنگ از هر نفر و دو کشف تازه بر اساس حس آهنگ‌های مشترک.",
                 )}
               </small>
-              {mix.map((id) => (
-                <SongRow key={id} track={find(id)} />
+              <p>
+                {say(
+                  "Both votes shape the order and the next discoveries.",
+                  "رأی هر دو نفر روی ترتیب و پیشنهادهای بعدی اثر دارد.",
+                )}
+              </p>
+              {[...mix, ...related.map((t) => t.id)].map((id) => (
+                <div key={id} className="row">
+                  <SongRow track={find(id)} />
+                  {[1, -1].map((v) => (
+                    <button
+                      key={v}
+                      className="compact"
+                      aria-label={
+                        (v > 0
+                          ? say("More like ", "بیشتر شبیه ")
+                          : say("Less like ", "کمتر شبیه ")) + find(id)?.title
+                      }
+                      aria-pressed={
+                        votes.data?.find((t) => t.track === id)?.mine === v
+                      }
+                      onClick={() => chooseVote(id, v)}
+                    >
+                      {v > 0 ? "+" : "−"}
+                    </button>
+                  ))}
+                </div>
               ))}
-              {related.map((t) => (
-                <SongRow key={t.id} track={t} />
-              ))}
+              {votes.data?.some((v) => v.mine !== 0) && (
+                <button
+                  onClick={() =>
+                    lib.run(async () => {
+                      for (const v of votes.data ?? [])
+                        if (v.mine)
+                          await api(voteUrl, "PUT", {
+                            track: v.track,
+                            vote: "clear",
+                          });
+                      await votes.refresh();
+                    })
+                  }
+                >
+                  {say("Reset my mix votes", "پاک کردن رأی‌های من")}
+                </button>
+              )}
             </>
           )}
         </details>
@@ -371,12 +427,19 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
                       say("Waiting for a guess", "در انتظار حدس")
                     )}
                   </p>
+                ) : m.challenge.guess ? (
+                  <small>
+                    {say(
+                      "Guess sent. The creator kept the mood private.",
+                      "حدس ارسال شد. سازنده حس را خصوصی نگه داشت.",
+                    )}
+                  </small>
                 ) : (
                   <>
                     <small>
                       {say(
-                        "One guess reveals the answer · uses one message",
-                        "یک حدس جواب را نشان می‌دهد · هزینهٔ یک پیام",
+                        "One guess · uses one message. The creator chooses whether to reveal.",
+                        "یک حدس با هزینهٔ یک پیام. نمایش پاسخ با انتخاب سازنده است.",
                       )}
                     </small>
                     <div className="row">
@@ -434,7 +497,7 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
             send(
               {
                 song: picks[0],
-                challenge: { second: picks[1], third: picks[2], mood },
+                challenge: { second: picks[1], third: picks[2], mood, reveal },
               },
               () => {
                 selectTracks(["", "", ""]);
@@ -450,11 +513,16 @@ function ChatBox({ network, peer }: { network: Network; peer: Person }) {
               "سه آهنگ متفاوت و یک حس پنهان انتخاب کن.",
             )}
           </strong>
+          <label>
+            <input
+              type="checkbox"
+              checked={reveal}
+              onChange={(e) => allowReveal(e.target.checked)}
+            />{" "}
+            {say("Reveal after one guess", "نمایش پس از یک حدس")}
+          </label>
           <small>
-            {say(
-              "Revealed after one guess. Each turn uses one message.",
-              "پس از یک حدس حس تو نمایش داده می‌شود. هر نوبت یک پیام حساب می‌شود.",
-            )}
+            {say("Each turn uses one message.", "هر نوبت یک پیام حساب می‌شود.")}
           </small>
           {picks.map((v, i) => (
             <SongSelect

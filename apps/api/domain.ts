@@ -30,7 +30,8 @@ export async function verify(
  where ct.track=$2 and (c.owner=$1 or (c.token is not null and u.curator and c.moderation='active'))
  union all select 1 from cards c join card_tracks ct on ct.card=c.id where c.owner=$1 and ct.track=$2
  union all select 1 from social_posts s join social_targets t on t.topic='pick:'||s.id
- where s.track=$2 and s.owner not in ${blocked}
+ left join vinyl_posts v on v.post=s.id
+ where (s.track=$2 or v.tracks ? $2) and s.owner not in ${blocked}
  union all select 1 from social_profiles p where p.listed and p.pin=$2 and p.owner not in ${blocked}
  union all select 1 from chat_pairs c join chat_messages m on m.pair=c.id
  left join chat_rounds r on r.challenge=m.id

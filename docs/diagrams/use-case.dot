@@ -24,9 +24,14 @@ l[label="Get daily mix"]
 m[label="Join Connect, share picks and react"]
 n[label="Manage requests and exchange song letters"]
 o[label="Review listener reports"]
+p[label="Explore moods, compare styles and vote blind"]
+q[label="Keep private records, maps and capsules"]
+r[label="Invite and review a closing song"]
+s[label="Join a club, relay or battle"]
+t[label="Share a vinyl wall or anonymous song"]
 }
 edge [dir=none]
-Listener -> {a b c d e f i k l m n}
+Listener -> {a b c d e f i k l m n p q r s t}
 Curator -> g
 Admin -> {h o}
 Guest -> j

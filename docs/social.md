@@ -9,7 +9,7 @@ Run `npm.cmd run build` then `npm.cmd start`. Use separate browser profiles or o
 1. Open [Connect](http://localhost:3000/connect) as `listener@demo.test` (Aria). Use `curator@demo.test` (Nika) in the other window. Both demo passwords are `listen-local`.
 2. In [Profile](http://localhost:3000/profile), try a sample photo, nickname, emoji, color, genres and pinned track. New members start hidden. To participate, choose **Show this profile and my posts to members in Connect** and save. The two demo profiles already participate.
 3. Share a song in Connect. As Nika, use the bookmark to save it privately or the heart to react. The arrow offers more reactions. As Aria, check the bell and [notification settings](http://localhost:3000/alerts). Select a notice to open the selection.
-4. As Nika, request a chat with Aria, optionally attaching one catalog song. As Aria, open [Messages](http://localhost:3000/inbox) to accept. Exchange tracks and notes, open **Friendship soundtrack**, then try **Play Guess My Mood**. Pick three different songs and one secret emoji. The other listener gets one guess before the answer appears.
+4. As Nika, request a chat with Aria, optionally attaching one catalog song. As Aria, open [Messages](http://localhost:3000/inbox) to accept. Exchange tracks and notes, open **Friendship soundtrack**, then try **Play Guess My Mood**. Pick three different songs and one secret emoji. The other listener gets one guess. The sender can choose to keep the mood private.
 5. Try **فارسی** in either window. Switch the demo plan in Profile or Messages, send a message and switch back. The counter follows the account. No money changes hands.
 
 ## What the prototype does
@@ -24,7 +24,7 @@ Run `npm.cmd run build` then `npm.cmd start`. Use separate browser profiles or o
 | Requests and safety | No free text before acceptance. Only the recipient can accept or decline. After a decline only that recipient can reopen contact. Turning requests off clears incoming invitations. Hiding a profile clears pending invitations, follows and sent reactions. Existing chats stay open. A member can end a chat or block someone, deleting the conversation for both. The report queue shows the reported nickname and reporter's note. It excludes chat history. |
 | Song Letters and Friendship Soundtrack (S03, S04) | Send one song and an optional dedication, or a plain message. The chat shows the latest 100 messages and builds a list of distinct shared songs, including game clues. Songs sent by both listeners are highlighted. |
 | Between Us (S02) | Once both people share a track, the same ordered mix appears for both. It draws up to four tracks per side from visible pins and shared songs and adds two catalog suggestions by tag overlap. |
-| Guess My Mood (S10) | Only accepted chat participants can play. The server withholds the sender's answer from the recipient until the first valid guess. Each turn counts as one message. |
+| Guess My Mood (S10) | Only accepted chat participants can play. The server withholds the sender's answer from the recipient until the first valid guess and keeps it private if the sender disabled reveal. Each turn counts as one message. |
 
 ## Demo limits
 
@@ -38,5 +38,5 @@ These are trial defaults for team feedback. Daily counts are stored in the datab
 ## Review before expanding
 
 - Social features are additions to the original backlog. They do not change its estimates, priorities or approval state. Review privacy, moderation, retention and abuse handling before any external rollout. The demo hides expired stories from readers and keeps the rows until deletion. It retrieves up to 100 recent posts or notifications and fetches member thumbnails with the directory. Large communities will need pagination, thumbnail delivery and retention work.
-- The team review ideas remain proposals beyond the behavior listed here. Examples include collaborative vinyl, rooms, anonymous exchanges, battles, a musical passport, a full vinyl wall, private time capsules and a mood map. The daily feed is a ranked list of picks. Separate voting on the next joint mix and automatic friendship recaps are still open.
+- See [Make it yours](make-it-yours.md) for the additional personal and social pilots, including rooms, the wall and voting. Automatic recaps, large public rooms and scheduled deliveries remain open.
 - The $0 offline setup uses fictional titles and a silent preview clock. Persian UI support and genre labels provide no proof of actual Persian catalog coverage. See the [provider decision](provider-decision.md) and [verification record](verification.md).

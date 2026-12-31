@@ -119,6 +119,9 @@ export type Counts = {
   own: boolean;
 };
 export type Post = {
+  tracks: string[] | null;
+  region: string | null;
+  suggestions: { id: string; track: string }[];
   id: string;
   owner: string;
   track: string;

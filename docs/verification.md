@@ -93,9 +93,46 @@ Invoke-RestMethod -Uri "$root/auth/logout" -Method Post -Headers $headers -Conte
 
 The in-app alerts poll while a page is open. There is no push delivery, checkout, billing service, real music provider, live model or physical iOS device check. Large-directory performance, deployment and policy review are outstanding.
 
+## Make it yours
+
+The team requested the remaining ideas after the initial [GitHub snapshot](https://github.com/samankhonji/Mood-Based-Music-Discovery/tree/feature/offline-discovery). The subsequent work is on `feature/make-it-yours`. See [the walkthrough](make-it-yours.md) for all 22 pilot boundaries. The machine used Windows, Chrome, PGlite and the deterministic offline catalog. No paid API or live media request was made.
+
+| Command | Local result |
+|---|---|
+|`npm.cmd run test -- tests/lab.test.ts`|Three [personal discovery API and algorithm tests](../tests/lab.test.ts) passed, including capsule privacy and fifth-song approval.|
+|`npm.cmd run test -- tests/community.test.ts`|Five [community tests](../tests/community.test.ts) passed. Three accounts cover invitations, relay turns, ballot secrecy, anonymous consent, wall ownership and duet voting.|
+|`npm.cmd run test`|47 tests passed in seven files including the expanded reply moderation, wall suggestion and hidden game answer checks.|
+|`npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`|Passed. The production bundle includes both UI languages.|
+|`npm.cmd run diagrams`|Eight diagrams exported. The schema contains 39 domain tables.|
+|`npm.cmd run eval:mock`|All 22 eligible cases matched, four expected rejections, all 220 returned tracks verified.|
+|`npm.cmd run test:e2e`|Nine normal journeys and one forced outage passed. New [personal discovery](../tests/browser/yours.spec.ts) and [club](../tests/browser/clubs.spec.ts) journeys cover publishing with a second account, a withdrawn URL, room voting, anonymous replies, a removed wall post and Persian mobile width.|
+|`git diff --check` and `git diff --cached --check`|Passed.|
+
+I restarted with `npm.cmd start` against the existing local database. The health check returned a healthy demo. The Persian page returned HTTP 200 with RTL markup. The local demo login returned 40 fixture tracks and the clubs endpoint returned HTTP 200.
+
+```powershell
+$ErrorActionPreference='Stop'
+$root = 'http://localhost:3000'
+$headers = @{'X-Mood-Request'='1'}
+(Invoke-WebRequest -UseBasicParsing -Uri "$root/api/health" -TimeoutSec 8).Content
+$ui=Invoke-WebRequest -UseBasicParsing -Uri "$root/yours" -Headers @{'Accept-Language'='fa-IR'} -TimeoutSec 8
+$ui.StatusCode
+$ui.Content -match 'lang="fa" dir="rtl"'
+Invoke-RestMethod -Method Post -Uri "$root/api/auth/login" -ContentType 'application/json' -Headers $headers -Body '{"email":"listener@demo.test","password":"listen-local"}' -SessionVariable demoSession | Out-Null
+try {
+ $lab=Invoke-RestMethod -Uri "$root/api/social/lab" -WebSession $demoSession
+ $clubs=Invoke-WebRequest -UseBasicParsing -Uri "$root/api/social/clubs" -WebSession $demoSession
+ [PSCustomObject]@{tracks=$lab.catalog.Count; clubs=$clubs.StatusCode}
+} finally {
+ Invoke-RestMethod -Method Post -Uri "$root/api/auth/logout" -ContentType 'application/json' -Headers $headers -Body '{}' -WebSession $demoSession | Out-Null
+}
+```
+
+The project extensions support PB-003, PB-006, PB-031–032, PB-042, PB-065–068, PB-073–074, PB-077–078, PB-080 and PB-082–083. The 22 pilot identifiers are separate from the 83 backlog stories. The smoke tests and demos use fictional samples. They cannot establish real regional coverage, sound quality, production privacy or Product Owner acceptance.
+
 ## Acceptance boundaries
 
 - PB-011 requires approved rights, key, territory and a real metadata query with a valid preview URL. The simulated player is separate from authorized audio playback. No live model adapter or reviewed model account is configured.
-- PB-069–071 need the Compose, stock database and Redis checks. Both YAML files parsed locally. The GitHub workflow has not run. No branch protection, teammate review, PR merge, Product Owner acceptance or team demo has occurred.
+- PB-069–071 need the Compose, stock database and Redis checks. Both YAML files parsed locally. Hosted CI and branch protection have not been verified here. The user reported agreement on the ideas. A code review, PR merge, Product Owner acceptance and team demo are still open.
 - PB-033 and PB-061 remain deferred. There are no approved provider links or nonpersonal repeated model tasks selected for shared caching. The daily mix has independent per-user same-day persistence.
 - Manual keyboard and assistive technology checks, more negative endpoint and concurrency tests, real-language relevance scoring, live token/cost counters and production hardening remain open. Scope and estimates are unchanged.

@@ -6,6 +6,10 @@ Project 07, Shiraz University. Describe a mood in words, tags or emoji, get a ra
 
 **API budget is $0.** The demo requires no provider account. [Jamendo's noncommercial API and local-only Ollama](docs/provider-decision.md) are candidates for future evaluation. Both live modes remain disabled.
 
+## Make it yours
+
+[Try the 22 team ideas](docs/make-it-yours.md) in English or Persian. Begin in [Make it yours](http://localhost:3000/yours) with a ten-track journey, save it as vinyl or seal a private capsule. In [Connect](http://localhost:3000/connect) publish a wall selection, join [a listening club](http://localhost:3000/connect?clubs) or invite a friend to finish a four-song card. The prototype uses fictional metadata and silent previews throughout.
+
 ## English and فارسی
 
 Use **فارسی** or **English** in the header. A browser that prefers Persian starts in Persian. An explicit choice takes priority and is stored in a first-party language cookie. Switching in place preserves edits and results. Persian uses a locally bundled Vazirmatn font, right-to-left navigation and Persian dates in history. Artist names, track titles and your own text stay as entered.

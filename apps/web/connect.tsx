@@ -10,6 +10,7 @@ import {
   type Song,
 } from "@mood/contracts";
 import { api, ApiError } from "./api";
+import { Clubhouse, WallEditor, WallSuggestions } from "./clubs";
 import {
   Avatar,
   PersonName,
@@ -414,6 +415,8 @@ export function Connect({ network }: { network: Network }) {
     [caption, write] = useState(""),
     [kind, choose] = useState("pick");
   const [search, filter] = useState("");
+  const [sort, order] = useState("shared");
+  const [place, region] = useState("");
   const listener = [me, ...people].find((p) => p.id === selected && p.listed);
   const song = (id: string | null) => songs.find((t) => t.id === id);
   const mutual = (p: Person) => p.genres.filter((g) => me.genres.includes(g));
@@ -421,7 +424,13 @@ export function Connect({ network }: { network: Network }) {
     .filter(
       (p) => p.listed && p.alias.toLowerCase().includes(search.toLowerCase()),
     )
-    .sort((a, b) => mutual(b).length - mutual(a).length);
+    .sort((a, b) =>
+      sort === "vibe"
+        ? Number(!!b.vibe && b.vibe === me.vibe) -
+          Number(!!a.vibe && a.vibe === me.vibe)
+        : (sort === "opposite" ? -1 : 1) *
+          (mutual(b).length - mutual(a).length),
+    );
   const daily =
     questions[Math.floor(Date.parse(data.day) / 86400000) % questions.length];
   useEffect(() => {
@@ -464,13 +473,17 @@ export function Connect({ network }: { network: Network }) {
   const shown = posts.filter((p) =>
     listener
       ? p.owner === listener.id
-      : tab === "friends"
-        ? owner(p.owner)?.following
-        : tab === "daily"
-          ? p.kind === "daily" && p.day === data.day
-          : tab === "stories"
-            ? p.kind === "story"
-            : true,
+      : tab === "wall"
+        ? !!p.tracks
+        : tab === "atlas"
+          ? !!p.region && (!place || p.region === place)
+          : tab === "friends"
+            ? owner(p.owner)?.following
+            : tab === "daily"
+              ? p.kind === "daily" && p.day === data.day
+              : tab === "stories"
+                ? p.kind === "story"
+                : true,
   );
   if (!listener && tab === "daily") {
     const score = (id: string) =>
@@ -480,9 +493,18 @@ export function Connect({ network }: { network: Network }) {
       );
     shown.sort((a, b) => score(b.id) - score(a.id));
   }
+  if (query.has("clubs") || query.has("invite"))
+    return <Clubhouse network={network} />;
   return (
     <div className="social-page social-layout">
       <div className="stack">
+        <a href="/connect?clubs" className="club-link">
+          {say(
+            "Listening clubs · rooms, battles & secret songs",
+            "باشگاه موسیقی · اتاق‌ها، رقابت‌ها و آهنگ‌های ناشناس",
+          )}{" "}
+          ↗
+        </a>
         {listener ? (
           <>
             <button className="link" onClick={() => select("")}>
@@ -581,12 +603,23 @@ export function Connect({ network }: { network: Network }) {
                 </a>
               </div>
             )}
+            {me.listed && (
+              <WallEditor
+                network={network}
+                done={(t) => {
+                  view(t);
+                  region("");
+                }}
+              />
+            )}
             <div className="row tabs">
               {[
                 ["feed", say("Everyone", "همه")],
                 ["friends", tr("Following")],
                 ["stories", say("Stories", "استوری‌ها")],
                 ["daily", say("Today’s answers", "پاسخ‌های امروز")],
+                ["wall", say("Vinyl wall", "دیوار صفحه‌ها")],
+                ["atlas", say("Around the World", "دور دنیا")],
               ].map(([k, title]) => (
                 <button
                   onClick={() => view(k)}
@@ -609,6 +642,35 @@ export function Connect({ network }: { network: Network }) {
               </>
             )}
           </>
+        )}
+        {!listener && tab === "atlas" && (
+          <div className="stack">
+            <strong>{say("Musical passport", "گذرنامهٔ موسیقی")}</strong>
+            <small>
+              {say(
+                "Places chosen by listeners. These are fictional tracks, with no verified regional origin.",
+                "مکان‌ها را شنوندگان انتخاب کرده‌اند. آهنگ‌ها ساختگی‌اند و خاستگاه منطقه‌ای تأیید نشده است.",
+              )}
+            </small>
+            <div className="row">
+              <button onClick={() => region("")} aria-pressed={!place}>
+                {say("All places", "همهٔ مکان‌ها")}
+              </button>
+              {[
+                ...new Set(
+                  posts.map((p) => p.region).filter((s): s is string => !!s),
+                ),
+              ].map((r) => (
+                <button
+                  key={r}
+                  onClick={() => region(r)}
+                  aria-pressed={place === r}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
         {!shown.length && (
           <p>{say("No selections here yet.", "هنوز انتخابی ثبت نشده.")}</p>
@@ -647,7 +709,19 @@ export function Connect({ network }: { network: Network }) {
                 )}
               </div>
               {p.caption && <p dir="auto">{p.caption}</p>}
-              <SongRow track={song(p.track)} library={lib} />
+              {p.tracks ? (
+                <div className="wall-panel">
+                  <strong>
+                    <bdi>{p.region}</bdi> · {say("Vinyl wall", "دیوار صفحه‌ها")}
+                  </strong>
+                  {p.tracks.map((k) => (
+                    <SongRow key={k} track={song(k)} library={lib} />
+                  ))}
+                  <WallSuggestions network={network} post={p} />
+                </div>
+              ) : (
+                <SongRow track={song(p.track)} library={lib} />
+              )}
               <div className="row">
                 <ReactTo
                   lib={lib}
@@ -682,12 +756,27 @@ export function Connect({ network }: { network: Network }) {
           <Heart /> SoulMatch
         </div>
         <h2>{say("Meet listeners", "آشنایی با شنوندگان")}</h2>
-        <p>
+        <select
+          aria-label="SoulMatch"
+          value={sort}
+          onChange={(e) => order(e.target.value)}
+        >
+          <option value="shared">
+            {say("Most shared genres", "بیشترین سبک مشترک")}
+          </option>
+          <option value="opposite">
+            {say("Fewest shared genres", "کمترین سبک مشترک")}
+          </option>
+          <option value="vibe">
+            {say("Same mood emoji first", "اول ایموجی حس مشترک")}
+          </option>
+        </select>
+        <small>
           {say(
-            "Sorted by the genres you both chose to share.",
-            "مرتب‌شده بر اساس سبک‌هایی که هر دو به اشتراک گذاشتید.",
+            "Based on your visible genres and mood emojis.",
+            "بر اساس سبک‌ها و ایموجی‌های حس قابل نمایش.",
           )}
-        </p>
+        </small>
         <input
           type="search"
           value={search}
